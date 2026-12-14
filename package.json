@@ -1,0 +1,13 @@
+{
+  "name": "le-havre-moi",
+  "private": true,
+  "description": "Dépendances front-end (Bootstrap) du projet SAE 5.01 Le Havre-Moi",
+  "scripts": {
+    "vendor": "node scripts/copy-vendor.js",
+    "postinstall": "node scripts/copy-vendor.js"
+  },
+  "dependencies": {
+    "bootstrap": "^5.3.9",
+    "bootstrap-icons": "^1.13.2"
+  }
+}
