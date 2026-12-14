@@ -19,7 +19,6 @@ class CreateUtilisateur extends Migration
             'mail' => [
                 'type' => 'VARCHAR',
                 'constraint' => 255,
-                'unique' => true,
             ],
             'hash_mdp' => [
                 'type' => 'VARCHAR',
@@ -27,11 +26,12 @@ class CreateUtilisateur extends Migration
             ],
             'niv_autor' => [
                 'type' => 'INTEGER',
-                'default' => 1,
+                'default' => 0,
             ],
             'statut' => [
                 'type' => 'VARCHAR',
                 'constraint' => 30,
+                'default' => 'actif',
             ],
             'token_verification' => [
                 'type' => 'VARCHAR',
@@ -49,6 +49,9 @@ class CreateUtilisateur extends Migration
         ]);
 
         $this->forge->addPrimaryKey('id_utilisateur');
+        $this->forge->addUniqueKey('mail');
+
+
         $this->forge->createTable('utilisateur');
     }
 

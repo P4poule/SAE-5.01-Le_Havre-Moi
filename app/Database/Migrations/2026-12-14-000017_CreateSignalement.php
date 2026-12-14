@@ -1,52 +1,44 @@
-
 <?php
 namespace App\Database\Migrations;
 
 use CodeIgniter\Database\Migration;
 
-class CreateContact extends Migration
+class CreateSignalement extends Migration
 {
     public function up()
     {
         $this->forge->addField([
-            'id_contact' => [
+            'id_signalement' => [
                 'type' => 'INTEGER',
                 'auto_increment' => true,
             ],
             'id_utilisateur' => [
                 'type' => 'INTEGER',
             ],
-            'id_admin_reponse' => [
+            'id_utilisateur_signale' => [
                 'type' => 'INTEGER',
-                'null' => true,
             ],
-            'titre' => [
+            'type_contenu' => [
                 'type' => 'VARCHAR',
-                'constraint' => 150,
+                'constraint' => 30,
             ],
-            'nom' => [
-                'type' => 'VARCHAR',
-                'constraint' => 100,
+            'id_contenu' => [
+                'type' => 'INTEGER',
             ],
-            'message' => [
+            'motif' => [
                 'type' => 'TEXT',
             ],
-            'date_contact' => [
+            'date_signalement' => [
                 'type' => 'TIMESTAMP',
                 'default' => new \CodeIgniter\Database\RawSql('CURRENT_TIMESTAMP'),
             ],
-            'statut' => [
-                'type' => 'VARCHAR',
-                'constraint' => 30,
-                'default' => 'en_attente',
-            ],
-            'date_reponse' => [
-                'type' => 'TIMESTAMP',
-                'null' => true,
+            'est_traite' => [
+                'type' => 'BOOLEAN',
+                'default' => false,
             ],
         ]);
 
-        $this->forge->addPrimaryKey('id_contact');
+        $this->forge->addPrimaryKey('id_signalement');
 
         $this->forge->addForeignKey(
             'id_utilisateur',
@@ -57,18 +49,18 @@ class CreateContact extends Migration
         );
 
         $this->forge->addForeignKey(
-            'id_admin_reponse',
+            'id_utilisateur_signale',
             'utilisateur',
             'id_utilisateur',
-            'SET NULL',
+            'CASCADE',
             'CASCADE'
         );
 
-        $this->forge->createTable('contact');
+        $this->forge->createTable('signalement');
     }
 
     public function down()
     {
-        $this->forge->dropTable('contact');
+        $this->forge->dropTable('signalement');
     }
 }
