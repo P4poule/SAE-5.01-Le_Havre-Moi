@@ -25,8 +25,8 @@ class CreateUtilisateur extends Migration
                 'constraint' => 255,
             ],
             'niv_autor' => [
-                'type' => 'INTEGER',
-                'default' => 0,
+                'type' => 'VARCHAR',
+                'default' => 'utilisateur',
             ],
             'statut' => [
                 'type' => 'VARCHAR',
