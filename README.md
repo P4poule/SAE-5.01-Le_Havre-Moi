@@ -15,7 +15,7 @@ php spark migrate
 php spark db:seed DatabaseSeeder
 php spark serve 
 ```
-'ne fermez pas le terminal*
+*ne fermez pas le terminal !*
 
 Puis vous pourrez acceder au site via l'adresse : 
 [http](http://localhost:8080)
