@@ -1,6 +1,6 @@
 # Application LeHavre&Moi
 
-## Comment déployer l'application ?
+## Comment déployer l'application
 
 Mettre les information de votre bado dans un .env en copiant le contenu du ficher "env" : 
 ```
