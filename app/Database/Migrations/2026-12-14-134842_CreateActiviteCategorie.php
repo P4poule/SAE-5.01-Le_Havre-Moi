@@ -10,6 +10,7 @@ class CreateActiviteCategorie extends Migration
         $this->forge->addField([
             'id_activite' => [
                 'type' => 'INTEGER',
+                'auto_increment' => true,
             ],
             'intitule_categorie' => [
                 'type' => 'VARCHAR',

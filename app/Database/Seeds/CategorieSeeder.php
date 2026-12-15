@@ -24,12 +24,17 @@ class CategorieSeeder extends Seeder
                 'couleur' => '#27AE60',
             ],
             [
-                'intitule_categorie' => 'Gastronomie',
+                'intitule_categorie' => 'Sortie',
+                'icone_categ' => 'bi-tree',
+                'couleur' => '#27AE60',
+            ],
+            [
+                'intitule_categorie' => 'Restauration',
                 'icone_categ' => 'bi-cup-hot',
                 'couleur' => '#C0392B',
             ],
             [
-                'intitule_categorie' => 'Famille',
+                'intitule_categorie' => 'Rencontres',
                 'icone_categ' => 'bi-people',
                 'couleur' => '#2980B9',
             ],

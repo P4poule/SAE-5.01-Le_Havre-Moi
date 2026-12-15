@@ -15,7 +15,7 @@ class SignalementSeeder extends Seeder
                 'id_contenu' => 3,
                 'motif' => 'Message publicitaire indésirable.',
                 'date_signalement' => date('Y-m-d H:i:s', strtotime('-14 days')),
-                'is_traite' => true,
+                'est_traite' => true,
             ],
             [
                 'id_utilisateur' => 3,
@@ -24,7 +24,7 @@ class SignalementSeeder extends Seeder
                 'id_contenu' => 2,
                 'motif' => 'Propos agressifs.',
                 'date_signalement' => date('Y-m-d H:i:s', strtotime('-19 days')),
-                'is_traite' => true,
+                'est_traite' => true,
             ],
             [
                 'id_utilisateur' => 4,
@@ -33,7 +33,7 @@ class SignalementSeeder extends Seeder
                 'id_contenu' => 2,
                 'motif' => 'Message inapproprié.',
                 'date_signalement' => date('Y-m-d H:i:s', strtotime('-1 day')),
-                'is_traite' => false,
+                'est_traite' => false,
             ],
         ];
 

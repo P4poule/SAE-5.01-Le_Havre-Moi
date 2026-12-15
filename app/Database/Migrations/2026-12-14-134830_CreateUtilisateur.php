@@ -26,12 +26,12 @@ class CreateUtilisateur extends Migration
             ],
             'niv_autor' => [
                 'type' => 'VARCHAR',
-                'default' => 'utilisateur',
+                'default' => 'utilisateur', // peut etre "administrateur"
             ],
             'statut' => [
                 'type' => 'VARCHAR',
                 'constraint' => 30,
-                'default' => 'actif',
+                'default' => 'actif', //peut prendre "suspendu" ou "banni"
             ],
             'token_verification' => [
                 'type' => 'VARCHAR',
