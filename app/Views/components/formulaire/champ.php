@@ -17,10 +17,12 @@ $id    ??= 'f-' . preg_replace('/[^a-z0-9_-]/i', '-', $name);
 $type  ??= 'text';
 $value = $type === 'password' ? '' : ($value ?? old($name) ?? '');
 $cls   = 'form-control' . (! empty($error) ? ' is-invalid' : '');
+// Le message d'erreur et le texte d'aide sont lus par les lecteurs d'écran avec le champ
+$describedBy = trim((! empty($error) ? $id . '-error ' : '') . (! empty($help) ? $id . '-help' : ''));
 $common = ' id="' . esc($id, 'attr') . '" name="' . esc($name, 'attr') . '" class="' . $cls . '"'
     . (! empty($placeholder) ? ' placeholder="' . esc($placeholder, 'attr') . '"' : '')
     . (! empty($required) ? ' required' : '')
-    . (! empty($error) ? ' aria-describedby="' . esc($id, 'attr') . '-error"' : '')
+    . ($describedBy !== '' ? ' aria-describedby="' . esc($describedBy, 'attr') . '"' : '')
     . lh_attrs($attrs ?? []);
 ?>
 <div class="mb-3">
@@ -31,5 +33,5 @@ $common = ' id="' . esc($id, 'attr') . '" name="' . esc($name, 'attr') . '" clas
     <input type="<?= esc($type, 'attr') ?>" value="<?= esc($value, 'attr') ?>"<?= $common ?>>
     <?php endif ?>
     <?php if (! empty($error)): ?><div class="invalid-feedback" id="<?= esc($id, 'attr') ?>-error"><?= esc($error) ?></div><?php endif ?>
-    <?php if (! empty($help)): ?><div class="form-text"><?= esc($help) ?></div><?php endif ?>
+    <?php if (! empty($help)): ?><div class="form-text" id="<?= esc($id, 'attr') ?>-help"><?= esc($help) ?></div><?php endif ?>
 </div>

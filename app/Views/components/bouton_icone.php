@@ -2,7 +2,7 @@
 /**
  * Bouton icône rond (favoris, réseaux sociaux…)
  *
- * @var string      $icon     Nom de l'icône (assets/img/icons)
+ * @var string      $icon     Chemin de l'icône depuis assets/img/icons (ex. 'interface/heart-nav')
  * @var string|null $iconActive Icône affichée à la place quand aria-pressed="true" (ex. cœur rouge des favoris)
  * @var string      $label    Libellé accessible (aria-label), obligatoire
  * @var string|null $href     Rend un <a> si renseigné

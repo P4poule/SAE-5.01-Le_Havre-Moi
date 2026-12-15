@@ -5,7 +5,7 @@
  * @var string      $label    Texte du bouton
  * @var string      $variant  'primary' (défaut) | 'secondary' | 'sun' (bon plan)
  * @var string|null $href     Si renseigné, rend un <a> au lieu d'un <button>
- * @var string|null $icon     Nom d'une icône de assets/img/icons (ex. 'user')
+ * @var string|null $icon     Chemin d'une icône depuis assets/img/icons, sans .svg (ex. 'interface/user')
  * @var string      $size     'md' (défaut) | 'sm'
  * @var bool        $block    Prend toute la largeur
  * @var string      $type     Type du <button> : 'button' (défaut) | 'submit'

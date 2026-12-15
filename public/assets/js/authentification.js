@@ -1,4 +1,4 @@
-document.querySelectorAll('.authentification form').forEach((formulaire) => {
+document.querySelectorAll('.lh-auth form').forEach((formulaire) => {
     const confirmation = formulaire.elements.confirmation;
     const message = formulaire.querySelector('[role="status"]');
 
@@ -13,6 +13,6 @@ document.querySelectorAll('.authentification form').forEach((formulaire) => {
     // En attendant les routes POST du back-end, aucune donnée ne quitte la page.
     formulaire.addEventListener('submit', (evenement) => {
         evenement.preventDefault();
-        message.textContent = 'Aperçu de l’interface : le service n’est pas encore raccordé. Aucune donnée envoyée.';
+        message.textContent = 'test';
     });
 });

@@ -7,7 +7,7 @@
  * @var string      $name        Nom du champ (ex. 'categories[]')
  * @var string      $value       Valeur envoyée
  * @var bool        $active      Coché par défaut
- * @var string|null $icon        Icône à l'état normal (nom dans assets/img/icons)
+ * @var string|null $icon        Icône à l'état normal (ex. 'categories/culture')
  * @var string|null $iconActive  Icône blanche à l'état actif. Absente : l'icône normale est passée en blanc en CSS.
  * @var string      $type        'checkbox' (défaut) | 'radio'
  * @var string|null $id

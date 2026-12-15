@@ -18,7 +18,7 @@ $routes->get('contact', 'Home::contact');
 $routes->get('a-propos', 'Home::aPropos');
 $routes->get('mentions-legales', 'Home::mentionsLegales');
 $routes->get('accessibilite', 'Home::accessibilite');
-$routes->get('composants', 'Home::composants'); // page de test de la charte graphique
+$routes->get('composants', 'Home::composants'); // page de test de la charte graphique (TEMPORAIRE)
 
 $routes->get('activites', 'Activites::index');
 $routes->get('activites/(:num)', 'Activites::show/$1');
@@ -27,9 +27,10 @@ $routes->get('evenements/(:num)', 'Evenements::show/$1');
 $routes->get('bons-plans', 'BonsPlans::index');
 $routes->get('bons-plans/(:num)', 'BonsPlans::show/$1');
 
-$routes->get('connexion', 'Auth::connexion');
-$routes->get('inscription', 'Auth::inscription');
-//MDP oublié
+$routes->get('connexion', 'Authentification::connexion');
+$routes->get('inscription', 'Authentification::inscription');
+$routes->get('mot-de-passe-oublie', 'Authentification::motDePasseOublie');
+$routes->get('reinitialiser-mot-de-passe/(:segment)', 'Authentification::reinitialiserMotDePasse/$1'); // lien reçu par e-mail
 
 // ---------------------------------------------------------------------------
 // Étudiant connecté
