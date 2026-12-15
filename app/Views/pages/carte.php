@@ -12,15 +12,18 @@
         <p class="lh-lead mt-1 mb-4">Explore Le Havre en un coup d’œil.</p>
 
         <div class="carte-grille">
-            <section class="carte-panneau carte-filtres p-4">
-                <h2 class="h3">
-                    <i class="bi bi-filter text-primary me-1" aria-hidden="true"></i>
-                    Filtres
-                </h2>
-            </section>
+            <?= $this->include('partials/filtres_carte') ?>
 
             <section class="carte-zone" aria-label="Carte interactive du Havre">
                 <div id="carte" aria-label="Plan du Havre"></div>
+
+                <?= component('barre_recherche', [
+                    'action'      => site_url('carte'),
+                    'value'       => $recherche,
+                    'placeholder' => 'Rechercher un lieu…',
+                    'class'       => 'carte-recherche',
+                ]) ?>
+
                 <div class="carte-commandes d-flex flex-column gap-2" role="group" aria-label="Commandes de la carte">
                     <?php foreach (['agrandir' => 'Zoom avant', 'reduire' => 'Zoom arrière', 'recentrer' => 'Recentrer sur Le Havre'] as $action => $libelle): ?>
                         <?= component('bouton_icone', [
@@ -32,10 +35,7 @@
                 </div>
             </section>
 
-            <section class="carte-proximite d-flex flex-column">
-                <h2 class="h3 mb-2">À proximité</h2>
-                <div class="carte-panneau flex-grow-1"></div>
-            </section>
+            <?= $this->include('partials/resultats_carte') ?>
         </div>
     </div>
 </div>
