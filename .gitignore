@@ -2,8 +2,12 @@
 /node_modules/
 /vendor/
 
+# Copie générée par `npm install` (scripts/copy-vendor.js)
+/public/assets/vendor/
+
 # Environnement
 .env
+Claude.md
 
 # Fichiers générés par CodeIgniter (writable)
 /writable/cache/*
