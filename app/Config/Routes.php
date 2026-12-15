@@ -35,9 +35,15 @@ $routes->get('reinitialiser-mot-de-passe/(:segment)', 'Authentification::reiniti
 // ---------------------------------------------------------------------------
 // Étudiant connecté
 // ---------------------------------------------------------------------------
-$routes->get('compte', 'Compte::index');
-$routes->get('compte/favoris', 'Compte::favoris');
-$routes->get('compte/propositions', 'Compte::propositions');
+// Filtre « connecte » : renvoie vers /connexion si l'utilisateur n'est pas connecté
+$routes->group('compte', ['filter' => 'connecte'], static function ($routes) {
+    $routes->get('/', 'Compte::index');
+    $routes->get('favoris', 'Compte::favoris');
+    $routes->get('propositions', 'Compte::propositions');
+    $routes->post('profil', 'Compte::modifierProfil');
+    $routes->post('mot-de-passe', 'Compte::modifierMotDePasse');
+    $routes->post('supprimer', 'Compte::supprimer');
+});
 $routes->get('communaute', 'Communaute::index');
 $routes->get('forum', 'Communaute::forum');
 

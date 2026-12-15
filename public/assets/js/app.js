@@ -9,3 +9,8 @@ document.addEventListener('click', (event) => {
     button.setAttribute('aria-pressed', String(!pressed));
     button.setAttribute('aria-label', pressed ? 'Ajouter aux favoris' : 'Retirer des favoris');
 });
+
+// Message de confirmation (partials/message_flash) : se ferme tout seul après 6 secondes.
+document.querySelectorAll('.lh-flash .alert').forEach((alerte) => {
+    setTimeout(() => bootstrap.Alert.getOrCreateInstance(alerte).close(), 6000);
+});

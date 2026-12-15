@@ -31,8 +31,30 @@ $activeNav ??= null;
             </ul>
             <div class="lh-navbar-actions">
                 <?= component('bouton_icone', ['icon' => 'interface/heart-nav', 'label' => 'Mes favoris', 'href' => site_url('compte/favoris')]) ?>
-                <?php if (session()->has('utilisateur')): ?>
-                <?= component('bouton', ['label' => 'Mon compte', 'icon' => 'interface/user', 'size' => 'sm', 'href' => site_url('compte')]) ?>
+                <?php if (session('connecte') === true): ?>
+                <div class="dropdown">
+                    <?= component('bouton', [
+                        'label' => nom_court((string) session('user_nom')),
+                        'icon'  => 'interface/user',
+                        'size'  => 'sm',
+                        'class' => 'dropdown-toggle',
+                        'attrs' => ['data-bs-toggle' => 'dropdown', 'aria-expanded' => 'false'],
+                    ]) ?>
+                    <ul class="dropdown-menu dropdown-menu-end lh-dropdown">
+                        <li><a class="dropdown-item" href="<?= site_url('compte') ?>"><i class="bi bi-person" aria-hidden="true"></i>Mon espace</a></li>
+                        <?php if (session('user_role') === 'administrateur'): ?>
+                        <li><a class="dropdown-item" href="<?= site_url('admin') ?>"><i class="bi bi-speedometer2" aria-hidden="true"></i>Administration</a></li>
+                        <?php endif ?>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <form method="post" action="<?= site_url('auth/deconnexion') ?>">
+                                <?= csrf_field() ?>
+                                <input type="hidden" name="retour" value="/">
+                                <button type="submit" class="dropdown-item lh-text-danger"><i class="bi bi-box-arrow-left" aria-hidden="true"></i>Se déconnecter</button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
                 <?php else: ?>
                 <?= component('bouton', ['label' => 'Se connecter', 'icon' => 'interface/user', 'size' => 'sm', 'href' => site_url('connexion')]) ?>
                 <?php endif ?>

@@ -529,3 +529,113 @@ h1, h2, h3, .h1, .h2, .h3 { line-height: 1.2; margin-bottom: 0; }
 @media (max-width: 575.98px) {
     .lh-auth { padding-block: 28px 44px; }
 }
+
+/* --------------------------------------------------------------------------
+   15. Compte utilisateur (menu de la navbar, Mon espace, messages)
+   -------------------------------------------------------------------------- */
+:root { --lh-danger: #c0392b; }
+.lh-text-danger { color: var(--lh-danger) !important; }
+
+/* Menu déroulant du bouton « Prénom N. » de la navbar */
+.lh-dropdown {
+    min-width: 220px;
+    padding: 8px;
+    border: 1px solid var(--lh-border);
+    border-radius: var(--lh-radius);
+    box-shadow: var(--lh-shadow-card);
+}
+.lh-dropdown .dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: var(--lh-radius-sm);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--lh-ink);
+}
+.lh-dropdown .dropdown-item:hover,
+.lh-dropdown .dropdown-item:focus { background: var(--lh-blue-soft); color: var(--lh-blue); }
+.lh-dropdown .dropdown-item.lh-text-danger:hover,
+.lh-dropdown .dropdown-item.lh-text-danger:focus { background: #fdecea; }
+.lh-dropdown .dropdown-divider { margin: 6px 0; border-color: var(--lh-border); opacity: 1; }
+
+/* Mon espace */
+.lh-compte { padding-block: 40px 80px; }
+.lh-compte .lh-panel { border-radius: 16px; }
+.lh-compte-menu { padding: 16px; }
+.lh-compte-user {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 4px 8px 16px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid var(--lh-border);
+}
+.lh-compte-lien {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: var(--lh-radius-sm);
+    background: none;
+    font-size: 14px;
+    font-weight: 500;
+    text-align: left;
+    color: var(--lh-ink);
+    text-decoration: none;
+}
+.lh-compte-lien:hover { background: var(--lh-blue-soft); }
+.lh-compte-lien.lh-text-danger:hover { background: #fdecea; }
+.lh-compte-lien .bi { font-size: 17px; }
+
+.lh-avatar {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--lh-turquoise);
+    color: var(--lh-blue);
+    font-size: 14px;
+    font-weight: 700;
+}
+.lh-avatar-lg { width: 64px; height: 64px; font-size: 22px; }
+
+.lh-btn-danger { --bs-btn-color: var(--lh-danger); --bs-btn-border-color: var(--lh-danger); --bs-btn-hover-bg: var(--lh-danger); --bs-btn-hover-border-color: var(--lh-danger); }
+
+/* Message de confirmation après redirection (partials/message_flash) */
+.lh-flash {
+    position: fixed;
+    top: 96px;
+    right: 24px;
+    left: 24px;
+    z-index: 990; /* sous les menus déroulants (1000) et les fenêtres modales */
+    display: flex;
+    justify-content: flex-end;
+    pointer-events: none;
+}
+.lh-alert {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    max-width: 420px;
+    padding-block: 12px;
+    border: 1px solid var(--lh-border);
+    border-radius: var(--lh-radius);
+    background: #fff;
+    box-shadow: var(--lh-shadow-card);
+    color: var(--lh-ink);
+    font-size: 14px;
+    pointer-events: auto;
+}
+.lh-alert .bi { font-size: 18px; color: var(--lh-green-ink); }
+
+@media (max-width: 575.98px) {
+    .lh-compte { padding-block: 28px 44px; }
+    .lh-flash { top: 80px; right: 12px; left: 12px; }
+}

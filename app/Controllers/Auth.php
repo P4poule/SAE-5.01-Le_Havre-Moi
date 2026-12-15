@@ -30,6 +30,8 @@ class Auth extends BaseController
                 ->setJSON(['message' => 'Email ou mot de passe incorrect.']);
         }
 
+        // Nouvel identifiant de session à la connexion (évite la fixation de session)
+        session()->regenerate(true);
         session()->set([
             'connecte' => true,
             'user_id' => (int) $utilisateur['id_utilisateur'],
@@ -86,10 +88,24 @@ class Auth extends BaseController
     }
 
     // Supprime les données d'authentification de la session courante.
+    // Depuis un formulaire du site (champ « retour »), redirige vers cette page ; sinon répond en JSON.
     public function deconnexion()
     {
-        session()->remove(array_keys($_SESSION));
-        session()->destroy();
+        self::fermerSession();
+
+        $retour = retour_valide($this->request->getPost('retour'));
+
+        if ($retour !== null) {
+            return redirect()->to(site_url($retour))->with('message', 'Vous êtes déconnecté.');
+        }
+
         return $this->response->setJSON(['message' => 'Vous êtes déconnecté.']);
+    }
+
+    // Retire les informations de connexion et change l'identifiant de session.
+    public static function fermerSession(): void
+    {
+        session()->remove(['connecte', 'user_id', 'user_email', 'user_nom', 'user_role']);
+        session()->regenerate(true);
     }
 }
