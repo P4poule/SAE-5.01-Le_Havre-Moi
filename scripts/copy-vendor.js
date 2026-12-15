@@ -1,4 +1,4 @@
-// Copie les fichiers compilés de Bootstrap dans public/assets/vendor,
+// Copie les fichiers compilés de Bootstrap et Leaflet dans public/assets/vendor,
 // seul dossier accessible par le navigateur dans CodeIgniter.
 const fs = require('fs');
 const path = require('path');
@@ -7,6 +7,8 @@ const root = path.join(__dirname, '..');
 const dest = path.join(root, 'public', 'assets', 'vendor');
 
 const copies = [
+  ['node_modules/leaflet/dist', 'leaflet'],
+  ['node_modules/leaflet/LICENSE', 'leaflet/LICENSE'],
   ['node_modules/bootstrap/dist/css/bootstrap.min.css', 'bootstrap/css/bootstrap.min.css'],
   ['node_modules/bootstrap/dist/css/bootstrap.min.css.map', 'bootstrap/css/bootstrap.min.css.map'],
   ['node_modules/bootstrap/dist/js/bootstrap.bundle.min.js', 'bootstrap/js/bootstrap.bundle.min.js'],
