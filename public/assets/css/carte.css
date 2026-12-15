@@ -1,0 +1,54 @@
+.carte-grille {
+    display: grid;
+    grid-template-columns: 270fr 640fr 346fr;
+    gap: clamp(1rem, 2vw, 1.75rem);
+    align-items: start;
+}
+
+.carte-panneau {
+    background: white;
+    border-radius: var(--lh-radius-lg);
+    box-shadow: var(--lh-shadow-panel);
+}
+
+.carte-filtres { min-height: 93%; }
+.carte-proximite { min-height: 83%; }
+
+.carte-zone {
+    width: 100%;
+    aspect-ratio: 1;
+    min-height: 24rem;
+    border-radius: var(--lh-radius-lg);
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background-color: var(--lh-blue-soft);
+}
+
+#carte {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    font-family: var(--lh-font);
+}
+
+.carte-commandes {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+}
+
+.carte-commandes .btn-icon {
+    border-radius: var(--lh-radius-sm);
+    box-shadow: var(--lh-shadow-panel);
+}
+
+@media (max-width: 991.98px) {
+    .carte-grille { grid-template-columns: 1fr; }
+    .carte-filtres, .carte-proximite { min-height: auto; }
+    .carte-proximite .carte-panneau { min-height: 8rem; }
+    .carte-zone {
+        min-height: 0;
+        max-height: 28rem;
+    }
+}
