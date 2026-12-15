@@ -3,7 +3,7 @@
 /**
  * Helpers pour les composants d'interface réutilisables (app/Views/components).
  *
- * Exemple : <?= component('button', ['label' => 'Voir plus', 'href' => site_url('activites')]) ?>
+ * Exemple : <?= component('bouton', ['label' => 'Voir plus', 'href' => site_url('activites')]) ?>
  */
 
 if (! function_exists('component')) {
@@ -19,7 +19,7 @@ if (! function_exists('component')) {
 
 if (! function_exists('icon_url')) {
     /**
-     * URL d'une icône de la maquette, ex. icon_url('pin') -> /assets/img/icons/pin.svg
+     * URL d'une icône de la maquette, ex. icon_url('interface/pin') -> /assets/img/icons/interface/pin.svg
      */
     function icon_url(string $name): string
     {

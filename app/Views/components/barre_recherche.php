@@ -10,6 +10,6 @@
  */
 ?>
 <form action="<?= esc($action ?? current_url(), 'attr') ?>" method="get" role="search" class="<?= esc(trim('lh-search ' . ($class ?? '')), 'attr') ?>">
-    <img src="<?= esc(icon_url('search'), 'attr') ?>" alt="" width="16" height="16">
+    <img src="<?= esc(icon_url('interface/search'), 'attr') ?>" alt="" width="16" height="16">
     <input type="search" name="<?= esc($name ?? 'q', 'attr') ?>" value="<?= esc($value ?? '', 'attr') ?>" placeholder="<?= esc($placeholder ?? 'Rechercher…', 'attr') ?>" aria-label="<?= esc($placeholder ?? 'Rechercher', 'attr') ?>">
 </form>

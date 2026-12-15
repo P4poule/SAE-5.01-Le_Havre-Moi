@@ -30,8 +30,8 @@ $activeNav ??= null;
                 <?php endforeach ?>
             </ul>
             <div class="lh-navbar-actions">
-                <?= component('icon_button', ['icon' => 'heart-nav', 'label' => 'Mes favoris', 'href' => site_url('favoris')]) ?>
-                <?= component('button', ['label' => 'Se connecter', 'icon' => 'user', 'size' => 'sm', 'href' => site_url('connexion')]) ?>
+                <?= component('bouton_icone', ['icon' => 'interface/heart-nav', 'label' => 'Mes favoris', 'href' => site_url('favoris')]) ?>
+                <?= component('bouton', ['label' => 'Se connecter', 'icon' => 'interface/user', 'size' => 'sm', 'href' => site_url('connexion')]) ?>
             </div>
         </div>
     </div>

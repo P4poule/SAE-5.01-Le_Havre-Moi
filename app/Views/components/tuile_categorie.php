@@ -3,7 +3,7 @@
  * Tuile de catégorie (92×92)
  *
  * @var string $label
- * @var string $icon  Nom de l'icône 26px (culture, leaf, sport, music, food, people, compass, map, cal, tag, bus, heart)
+ * @var string $icon  Icône 26px du dossier categories/ (ex. 'categories/culture' ; culture, leaf, sport, music, food, people, compass, map, cal, tag, bus, heart)
  * @var string $href
  */
 ?>

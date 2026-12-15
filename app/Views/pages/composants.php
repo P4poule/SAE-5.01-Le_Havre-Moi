@@ -55,31 +55,31 @@ $code = static fn (string $snippet): string => '<code class="lh-demo-code">' . e
             <h2 id="t-composants" class="lh-overline mb-3">Composants</h2>
 
             <div class="d-flex flex-wrap gap-2 mb-1">
-                <?= component('button', ['label' => 'Bouton principal']) ?>
-                <?= component('button', ['label' => 'Secondaire', 'variant' => 'secondary']) ?>
-                <?= component('button', ['label' => 'Bon plan', 'variant' => 'sun']) ?>
+                <?= component('bouton', ['label' => 'Bouton principal']) ?>
+                <?= component('bouton', ['label' => 'Secondaire', 'variant' => 'secondary']) ?>
+                <?= component('bouton', ['label' => 'Bon plan', 'variant' => 'sun']) ?>
             </div>
-            <?= $code("component('button', ['label' => 'Bouton principal', 'variant' => 'primary|secondary|sun', 'href' => …])") ?>
+            <?= $code("component('bouton', ['label' => 'Bouton principal', 'variant' => 'primary|secondary|sun', 'href' => …])") ?>
 
             <div class="d-flex flex-wrap align-items-center gap-2 mt-3 mb-1">
-                <?= component('button', ['label' => 'Se connecter', 'icon' => 'user', 'size' => 'sm']) ?>
-                <?= component('icon_button', ['icon' => 'heart-nav', 'label' => 'Mes favoris']) ?>
+                <?= component('bouton', ['label' => 'Se connecter', 'icon' => 'interface/user', 'size' => 'sm']) ?>
+                <?= component('bouton_icone', ['icon' => 'interface/heart-nav', 'label' => 'Mes favoris']) ?>
             </div>
-            <?= $code("component('button', ['label' => 'Se connecter', 'icon' => 'user', 'size' => 'sm'])  ·  component('icon_button', ['icon' => 'heart-nav', 'label' => 'Mes favoris'])") ?>
+            <?= $code("component('bouton', ['label' => 'Se connecter', 'icon' => 'interface/user', 'size' => 'sm'])  ·  component('bouton_icone', ['icon' => 'interface/heart-nav', 'label' => 'Mes favoris'])") ?>
 
             <div class="d-flex flex-wrap align-items-center gap-2 mt-3 mb-1">
-                <?= component('chip', ['label' => 'Culture', 'icon' => 'culture', 'iconActive' => 'chip-culture-active', 'active' => true, 'id' => 'chip-culture']) ?>
-                <?= component('chip', ['label' => 'Nature', 'icon' => 'chip-leaf', 'id' => 'chip-nature']) ?>
+                <?= component('pastille', ['label' => 'Culture', 'icon' => 'categories/culture', 'iconActive' => 'pastilles/culture-active', 'active' => true, 'id' => 'chip-culture']) ?>
+                <?= component('pastille', ['label' => 'Nature', 'icon' => 'pastilles/leaf', 'id' => 'chip-nature']) ?>
                 <?= component('badge', ['label' => 'Culture']) ?>
                 <?= component('badge', ['label' => 'Gratuit', 'variant' => 'free']) ?>
                 <?= component('badge', ['label' => '-50%', 'variant' => 'promo']) ?>
             </div>
-            <?= $code("component('chip', ['label' => 'Nature', 'icon' => 'chip-leaf', 'name' => 'categories[]'])  ·  component('badge', ['label' => 'Gratuit', 'variant' => 'category|free|white|promo'])") ?>
+            <?= $code("component('pastille', ['label' => 'Nature', 'icon' => 'pastilles/leaf', 'name' => 'categories[]'])  ·  component('badge', ['label' => 'Gratuit', 'variant' => 'category|free|white|promo'])") ?>
 
             <div class="mt-3 mb-1" style="max-width: 320px">
-                <?= component('search_bar') ?>
+                <?= component('barre_recherche') ?>
             </div>
-            <?= $code("component('search_bar', ['action' => site_url('recherche'), 'placeholder' => 'Rechercher…'])") ?>
+            <?= $code("component('barre_recherche', ['action' => site_url('recherche'), 'placeholder' => 'Rechercher…'])") ?>
         </section>
     </div>
 
@@ -88,28 +88,28 @@ $code = static fn (string $snippet): string => '<code class="lh-demo-code">' . e
         <h2 id="t-categories" class="lh-overline mb-3">Icônes catégories</h2>
         <div class="d-flex flex-wrap gap-3 mb-1">
             <?php foreach ([
-                ['Culture', 'culture'], ['Nature', 'leaf'], ['Sport', 'sport'], ['Sorties', 'music'],
-                ['Restos', 'food'], ['Étudiants', 'people'], ['Découvrir', 'compass'], ['Carte', 'map'],
-                ['Agenda', 'cal'], ['Bons plans', 'tag'], ['Transport', 'bus'], ['Favori', 'heart'],
+                ['Culture', 'categories/culture'], ['Nature', 'categories/leaf'], ['Sport', 'categories/sport'], ['Sorties', 'categories/music'],
+                ['Restos', 'categories/food'], ['Étudiants', 'categories/people'], ['Découvrir', 'categories/compass'], ['Carte', 'categories/map'],
+                ['Agenda', 'categories/cal'], ['Bons plans', 'categories/tag'], ['Transport', 'categories/bus'], ['Favori', 'categories/heart'],
             ] as [$label, $icon]): ?>
-                <?= component('category_tile', ['label' => $label, 'icon' => $icon, 'href' => '#']) ?>
+                <?= component('tuile_categorie', ['label' => $label, 'icon' => $icon, 'href' => '#']) ?>
             <?php endforeach ?>
         </div>
-        <?= $code("component('category_tile', ['label' => 'Culture', 'icon' => 'culture', 'href' => site_url('activites?categorie=culture')])") ?>
+        <?= $code("component('tuile_categorie', ['label' => 'Culture', 'icon' => 'categories/culture', 'href' => site_url('activites?categorie=culture')])") ?>
     </section>
 
     <!-- En-tête de section -->
     <section class="mb-5" aria-labelledby="t-section">
         <h2 id="t-section" class="lh-overline mb-3">En-tête de section</h2>
         <div class="bg-lh rounded-4 p-4">
-            <?= component('section_header', [
+            <?= component('entete_section', [
                 'title'     => 'À la une cette semaine',
                 'subtitle'  => 'Les activités préférées des étudiants',
                 'linkLabel' => 'Voir toutes les activités',
                 'linkHref'  => '#',
             ]) ?>
         </div>
-        <?= $code("component('section_header', ['title' => …, 'subtitle' => …, 'linkLabel' => …, 'linkHref' => …])") ?>
+        <?= $code("component('entete_section', ['title' => …, 'subtitle' => …, 'linkLabel' => …, 'linkHref' => …])") ?>
     </section>
 
     <!-- Cartes activité -->
@@ -117,7 +117,7 @@ $code = static fn (string $snippet): string => '<code class="lh-demo-code">' . e
         <h2 id="t-cartes" class="lh-overline mb-3">Carte activité</h2>
         <div class="row g-4">
             <div class="col-sm-6 col-lg-4 col-xl-3">
-                <?= component('activity_card', [
+                <?= component('carte_activite', [
                     'title'    => 'MuMa – Musée d’art moderne',
                     'image'    => base_url('assets/img/photos/museum.svg'),
                     'category' => 'Culture',
@@ -130,7 +130,7 @@ $code = static fn (string $snippet): string => '<code class="lh-demo-code">' . e
                 ]) ?>
             </div>
             <div class="col-sm-6 col-lg-4 col-xl-3">
-                <?= component('activity_card', [
+                <?= component('carte_activite', [
                     'title'    => 'Plage du Havre',
                     'image'    => base_url('assets/img/photos/beach.svg'),
                     'category' => 'Nature',
@@ -155,29 +155,7 @@ $code = static fn (string $snippet): string => '<code class="lh-demo-code">' . e
                 </div>
             </div>
         </div>
-        <?= $code("component('activity_card', ['title', 'image', 'category', 'address', 'hours', 'price', 'free' => true, 'promo' => '-50%', 'rating' => 4.7, 'href'])") ?>
-    </section>
-
-    <!-- Formulaire -->
-    <section class="mb-5" aria-labelledby="t-form">
-        <h2 id="t-form" class="lh-overline mb-3">Formulaire</h2>
-        <div class="bg-lh rounded-4 p-4 p-md-5 d-flex justify-content-center">
-            <form class="lh-panel w-100" style="max-width: 480px" action="#" method="post" novalidate>
-                <p class="h2 fw-bolder mb-3">Bon retour parmi nous !</p>
-                <p class="lh-lead">Connecte-toi avec ton adresse e-mail.</p>
-                <?= component('form/input', ['name' => 'email', 'label' => 'Adresse e-mail', 'type' => 'email', 'placeholder' => 'prenom.nom@etu.univ-lehavre.fr', 'attrs' => ['autocomplete' => 'email']]) ?>
-                <?= component('form/input', ['name' => 'password', 'label' => 'Mot de passe', 'type' => 'password', 'placeholder' => '••••••••••', 'attrs' => ['autocomplete' => 'current-password']]) ?>
-                <?= component('form/input', ['name' => 'demo_error', 'label' => 'Champ en erreur', 'value' => 'valeur invalide', 'error' => 'Ce champ est obligatoire.']) ?>
-                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-                    <?= component('form/checkbox', ['name' => 'remember', 'label' => 'Se souvenir de moi']) ?>
-                    <a href="#" class="fw-semibold small text-decoration-none">Mot de passe oublié ?</a>
-                </div>
-                <?= component('button', ['label' => 'Se connecter', 'type' => 'submit', 'block' => true]) ?>
-                <hr class="my-4" style="border-color: var(--lh-border); opacity: 1">
-                <p class="text-center small mb-0"><span class="text-muted-lh">Pas encore de compte ?</span> <a href="#" class="fw-bold text-decoration-none">Créer un compte</a></p>
-            </form>
-        </div>
-        <?= $code("component('form/input', ['name' => 'email', 'label' => 'Adresse e-mail', 'type' => 'email', 'error' => \$validation->getError('email')])  ·  component('form/checkbox', ['name' => 'remember', 'label' => …])") ?>
+        <?= $code("component('carte_activite', ['title', 'image', 'category', 'address', 'hours', 'price', 'free' => true, 'promo' => '-50%', 'rating' => 4.7, 'href'])") ?>
     </section>
 
     <!-- Logos -->

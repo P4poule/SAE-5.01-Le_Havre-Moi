@@ -17,7 +17,7 @@
     <?php if (! empty($linkLabel)): ?>
     <a href="<?= esc($linkHref ?? '#', 'attr') ?>" class="lh-link-arrow">
         <?= esc($linkLabel) ?>
-        <img src="<?= esc(icon_url('chev'), 'attr') ?>" alt="" width="15" height="15">
+        <img src="<?= esc(icon_url('interface/chev'), 'attr') ?>" alt="" width="15" height="15">
     </a>
     <?php endif ?>
 </div>

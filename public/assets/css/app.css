@@ -181,6 +181,10 @@ h1, h2, h3, .h1, .h2, .h3 { line-height: 1.2; margin-bottom: 0; }
     width: 38px;
     height: 38px;
 }
+/* État actif (ex. favori) : seule l'icône change, le bouton garde son fond */
+.btn-icon .btn-icon-img-active { display: none; }
+.btn-icon[aria-pressed="true"] .btn-icon-img-active { display: inline; }
+.btn-icon[aria-pressed="true"]:has(.btn-icon-img-active) .btn-icon-img { display: none; }
 
 /* --------------------------------------------------------------------------
    4. Chips (filtres) et badges
@@ -463,7 +467,6 @@ h1, h2, h3, .h1, .h2, .h3 { line-height: 1.2; margin-bottom: 0; }
 .lh-card-visual > img.lh-card-img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .lh-card-visual .lh-badge { position: absolute; top: 12px; left: 12px; }
 .lh-card-visual .lh-card-fav { position: absolute; top: 12px; right: 12px; }
-.lh-card-fav[aria-pressed="true"] { --bs-btn-bg: #ffe9ec; --bs-btn-hover-bg: #ffe9ec; }
 .lh-card-body { display: flex; flex-direction: column; gap: 8px; padding: 16px; flex: 1; }
 .lh-card-title { font-size: 16px; font-weight: 700; line-height: 1.3; color: var(--lh-ink); margin: 0; }
 .lh-card-meta { display: flex; align-items: center; gap: 6px; font-size: 13.5px; color: var(--lh-muted); }

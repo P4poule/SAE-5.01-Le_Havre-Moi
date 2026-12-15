@@ -3,7 +3,7 @@
         <div class="lh-footer-grid">
             <div>
                 <?= component('logo', ['variant' => 'light']) ?>
-                <p class="lh-footer-tagline">Ton guide des activités à petit prix<br>pour découvrir Le Havre et t’y sentir bien.</p>
+                <p class="lh-footer-tagline">Guide étudiant des activités à petit prix<br>pour découvrir Le Havre.</p>
             </div>
 
             <nav aria-label="Explorer">
@@ -30,14 +30,14 @@
             <div>
                 <p class="lh-footer-title">Suivez-nous</p>
                 <div class="lh-footer-social">
-                    <?= component('icon_button', ['icon' => 'insta', 'label' => 'Instagram', 'variant' => 'dark', 'href' => '#']) ?>
-                    <?= component('icon_button', ['icon' => 'share', 'label' => 'Partager', 'variant' => 'dark', 'href' => '#']) ?>
-                    <?= component('icon_button', ['icon' => 'mail', 'label' => 'Nous écrire', 'variant' => 'dark', 'href' => site_url('contact')]) ?>
+                    <?= component('bouton_icone', ['icon' => 'reseaux/insta', 'label' => 'Instagram', 'variant' => 'dark', 'href' => '#']) ?>
+                    <?= component('bouton_icone', ['icon' => 'reseaux/share', 'label' => 'Partager', 'variant' => 'dark', 'href' => '#']) ?>
+                    <?= component('bouton_icone', ['icon' => 'reseaux/mail', 'label' => 'Nous écrire', 'variant' => 'dark', 'href' => site_url('contact')]) ?>
                 </div>
                 <p class="lh-script mb-0">Le Havre à portée de main !</p>
             </div>
         </div>
 
-        <div class="lh-footer-bottom">© <?= date('Y') ?> LeHavre &amp; Moi – Projet SAE 5.01 · IUT du Havre</div>
+        <div class="lh-footer-bottom">© <?= date('Y') ?> LeHavre &amp; Moi - Projet SAE 5.01 · IUT du Havre</div>
     </div>
 </footer>
