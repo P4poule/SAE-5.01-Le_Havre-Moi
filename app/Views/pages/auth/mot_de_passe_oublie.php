@@ -3,11 +3,11 @@
 <?= $this->section('content') ?>
 <div class="bg-lh flex-grow-1">
     <div class="lh-container lh-auth">
-        <form class="lh-panel lh-auth-panel" method="post">
+        <form class="lh-panel lh-auth-panel" method="post" action="<?= site_url('auth/motdepasseoublie') ?>">
             <?= csrf_field() ?>
             <h1 class="h2 fw-bolder mb-4">Mot de passe oublié</h1>
 
-            <?= component('formulaire/champ', ['name' => 'courriel', 'label' => 'Adresse e-mail', 'type' => 'email', 'placeholder' => 'prenom.nom@etu.univ-lehavre.fr', 'required' => true, 'attrs' => ['autocomplete' => 'email']]) ?>
+            <?= component('formulaire/champ', ['name' => 'email', 'label' => 'Adresse e-mail', 'type' => 'email', 'placeholder' => 'prenom.nom@etu.univ-lehavre.fr', 'required' => true, 'attrs' => ['autocomplete' => 'email']]) ?>
 
             <?= component('bouton', ['label' => 'Recevoir un lien', 'type' => 'submit', 'block' => true]) ?>
             <div role="status"></div>

@@ -10,9 +10,29 @@ document.querySelectorAll('.lh-auth form').forEach((formulaire) => {
         }
     });
 
-    // En attendant les routes POST du back-end, aucune donnée ne quitte la page.
     formulaire.addEventListener('submit', (evenement) => {
+        const estActionAuthentification = formulaire.action.includes('/auth/connexion')
+            || formulaire.action.includes('/auth/motdepasseoublie');
+
+        if (!estActionAuthentification) {
+            return;
+        }
+
         evenement.preventDefault();
-        message.textContent = 'test';
+        fetch(formulaire.action, {
+            method: 'POST',
+            body: new FormData(formulaire),
+            headers: {'X-Requested-With': 'XMLHttpRequest'}
+        })
+        .then(async (reponse) => {
+            const donnees = await reponse.json();
+            message.textContent = donnees.message || '';
+            if (reponse.ok && formulaire.action.endsWith('/auth/connexion')) {
+                window.location.href = '/';
+            }
+        })
+        .catch(() => {
+            message.textContent = 'Une erreur est survenue.';
+        });
     });
 });

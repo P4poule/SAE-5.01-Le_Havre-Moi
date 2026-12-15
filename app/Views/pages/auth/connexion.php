@@ -3,12 +3,12 @@
 <?= $this->section('content') ?>
 <div class="bg-lh flex-grow-1">
     <div class="lh-container lh-auth">
-        <form class="lh-panel lh-auth-panel" method="post">
+        <form class="lh-panel lh-auth-panel" method="post" action="<?= site_url('auth/connexion') ?>">
             <?= csrf_field() ?>
             <h1 class="h2 fw-bolder mb-4">Bon retour parmi nous !</h1>
 
-            <?= component('formulaire/champ', ['name' => 'courriel', 'label' => 'Adresse e-mail', 'type' => 'email', 'placeholder' => 'prenom.nom@etu.univ-lehavre.fr', 'required' => true, 'attrs' => ['autocomplete' => 'username']]) ?>
-            <?= component('formulaire/champ', ['name' => 'mot_de_passe', 'label' => 'Mot de passe', 'type' => 'password', 'placeholder' => '••••••••••', 'required' => true, 'attrs' => ['autocomplete' => 'current-password']]) ?>
+            <?= component('formulaire/champ', ['name' => 'email', 'label' => 'Adresse e-mail', 'type' => 'email', 'placeholder' => 'prenom.nom@etu.univ-lehavre.fr', 'required' => true, 'attrs' => ['autocomplete' => 'username']]) ?>
+            <?= component('formulaire/champ', ['name' => 'password', 'label' => 'Mot de passe', 'type' => 'password', 'placeholder' => '••••••••••', 'required' => true, 'attrs' => ['autocomplete' => 'current-password']]) ?>
 
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                 <?= component('formulaire/case_a_cocher', ['name' => 'souvenir', 'label' => 'Se souvenir de moi']) ?>

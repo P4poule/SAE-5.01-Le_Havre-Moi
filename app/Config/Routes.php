@@ -27,10 +27,10 @@ $routes->get('evenements/(:num)', 'Evenements::show/$1');
 $routes->get('bons-plans', 'BonsPlans::index');
 $routes->get('bons-plans/(:num)', 'BonsPlans::show/$1');
 
-$routes->get('connexion', 'Authentification::connexion');
-$routes->get('inscription', 'Authentification::inscription');
-$routes->get('mot-de-passe-oublie', 'Authentification::motDePasseOublie');
-$routes->get('reinitialiser-mot-de-passe/(:segment)', 'Authentification::reinitialiserMotDePasse/$1'); // lien reçu par e-mail
+$routes->get('connexion', 'Authentification::afficherConnexion');
+$routes->get('inscription', 'Authentification::afficherInscription');
+$routes->get('mot-de-passe-oublie', 'Authentification::afficherMotDePasseOublie');
+$routes->get('reinitialiser-mot-de-passe/(:segment)', 'Authentification::afficherReinitialisationMotDePasse/$1'); // lien reçu par e-mail
 
 // ---------------------------------------------------------------------------
 // Étudiant connecté
@@ -56,6 +56,6 @@ $routes->get('admin/messages', 'Admin::messages');
 // ---------------------------------------------------------------------------
 // Controleurs
 // ---------------------------------------------------------------------------
-$routes->post('auth/connexion', 'Auth::connexion');
-$routes->post('auth/motdepasseoublie', 'Auth::motdepasseoublie');
-$routes->post('auth/deconnexion', 'Auth::deconnexion');
+$routes->post('auth/connexion', 'Authentification::traiterConnexion');
+$routes->post('auth/motdepasseoublie', 'Authentification::traiterMotDePasseOublie');
+$routes->post('auth/deconnexion', 'Authentification::traiterDeconnexion');
