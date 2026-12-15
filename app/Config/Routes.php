@@ -2,5 +2,50 @@
 
 use CodeIgniter\Router\RouteCollection;
 
-/** @var RouteCollection $routes */
+/**
+ * Routes du site LeHavre & Moi (cahier des charges, « Routes et contrôle d'accès »).
+ *
+ * @var RouteCollection $routes
+ */
+
+// ---------------------------------------------------------------------------
+// Visiteur (public)
+// ---------------------------------------------------------------------------
 $routes->get('/', 'Home::index');
+$routes->get('carte', 'Home::carte');
+$routes->get('recherche', 'Home::recherche');
+$routes->get('contact', 'Home::contact');
+$routes->get('a-propos', 'Home::aPropos');
+$routes->get('mentions-legales', 'Home::mentionsLegales');
+$routes->get('accessibilite', 'Home::accessibilite');
+$routes->get('composants', 'Home::composants'); // page de test de la charte graphique
+
+$routes->get('activites', 'Activites::index');
+$routes->get('activites/(:num)', 'Activites::show/$1');
+$routes->get('evenements', 'Evenements::index');
+$routes->get('evenements/(:num)', 'Evenements::show/$1');
+$routes->get('bons-plans', 'BonsPlans::index');
+$routes->get('bons-plans/(:num)', 'BonsPlans::show/$1');
+
+$routes->get('connexion', 'Auth::connexion');
+$routes->get('inscription', 'Auth::inscription');
+
+// ---------------------------------------------------------------------------
+// Étudiant connecté
+// ---------------------------------------------------------------------------
+$routes->get('compte', 'Compte::index');
+$routes->get('compte/favoris', 'Compte::favoris');
+$routes->get('compte/propositions', 'Compte::propositions');
+$routes->get('communaute', 'Communaute::index');
+$routes->get('forum', 'Communaute::forum');
+
+// ---------------------------------------------------------------------------
+// Administrateur
+// ---------------------------------------------------------------------------
+$routes->get('admin/connexion', 'Admin::connexion');
+$routes->get('admin', 'Admin::tableauDeBord');
+$routes->get('admin/propositions', 'Admin::propositions');
+$routes->get('admin/contenus', 'Admin::contenus');
+$routes->get('admin/moderation', 'Admin::moderation');
+$routes->get('admin/utilisateurs', 'Admin::utilisateurs');
+$routes->get('admin/messages', 'Admin::messages');

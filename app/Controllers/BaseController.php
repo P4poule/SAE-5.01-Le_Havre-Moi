@@ -46,4 +46,16 @@ abstract class BaseController extends Controller
         // Preload any models, libraries, etc, here.
         // $this->session = service('session');
     }
+
+    /**
+     * Affiche une page du site dans le layout principal (navbar + footer).
+     *
+     * @param string      $view      Vue dans app/Views/pages (ex. 'activites/index')
+     * @param string      $title     Titre de l'onglet
+     * @param string|null $activeNav Clé du lien actif de la navbar (ex. 'activites')
+     */
+    protected function page(string $view, string $title, ?string $activeNav = null, array $data = []): string
+    {
+        return view('pages/' . $view, ['title' => $title, 'activeNav' => $activeNav] + $data);
+    }
 }
