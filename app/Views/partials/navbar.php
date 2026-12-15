@@ -1,0 +1,42 @@
+<?php
+/**
+ * Barre de navigation. Le lien actif dépend de $activeNav (ex. 'accueil', 'activites').
+ */
+$navLinks = [
+    'accueil'    => ['Accueil', site_url('/')],
+    'activites'  => ['Activités', site_url('activites')],
+    'carte'      => ['Carte', site_url('carte')],
+    'evenements' => ['Événements', site_url('evenements')],
+    'bons-plans' => ['Bons plans', site_url('bons-plans')],
+    'communaute' => ['Communauté', site_url('communaute')],
+    'contact'    => ['Contact', site_url('contact')],
+];
+$activeNav ??= null;
+?>
+<nav class="navbar navbar-expand-lg lh-navbar" aria-label="Navigation principale">
+    <div class="lh-container">
+        <div class="navbar-brand"><?= component('logo') ?></div>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#lh-nav" aria-controls="lh-nav" aria-expanded="false" aria-label="Ouvrir le menu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="lh-nav">
+            <ul class="navbar-nav">
+                <?php foreach ($navLinks as $key => [$label, $url]): ?>
+                <li class="nav-item">
+                    <a class="nav-link<?= $key === $activeNav ? ' active' : '' ?>" href="<?= esc($url, 'attr') ?>"<?= $key === $activeNav ? ' aria-current="page"' : '' ?>><?= esc($label) ?></a>
+                </li>
+                <?php endforeach ?>
+            </ul>
+            <div class="lh-navbar-actions">
+                <?= component('bouton_icone', ['icon' => 'interface/heart-nav', 'label' => 'Mes favoris', 'href' => site_url('compte/favoris')]) ?>
+                <?php if (session()->has('utilisateur')): ?>
+                <?= component('bouton', ['label' => 'Mon compte', 'icon' => 'interface/user', 'size' => 'sm', 'href' => site_url('compte')]) ?>
+                <?php else: ?>
+                <?= component('bouton', ['label' => 'Se connecter', 'icon' => 'interface/user', 'size' => 'sm', 'href' => site_url('connexion')]) ?>
+                <?php endif ?>
+            </div>
+        </div>
+    </div>
+</nav>

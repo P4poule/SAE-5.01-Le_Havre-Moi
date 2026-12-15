@@ -1,0 +1,531 @@
+/* ==========================================================================
+   LeHavre & Moi – thème Bootstrap
+   Charte graphique : maquette Figma « 00 - Charte graphique »
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Couleurs et variables de la charte
+   -------------------------------------------------------------------------- */
+:root {
+    --lh-blue: #0b4f6c;          /* Bleu Havre  – titres, boutons */
+    --lh-sky: #5fb3cb;           /* Bleu clair  – icônes, liens */
+    --lh-turquoise: #a7e3d2;     /* Turquoise   – fonds, tags gratuits */
+    --lh-sun: #ffd54f;           /* Jaune soleil – bons plans, accents */
+    --lh-ink: #14313f;           /* Encre       – texte principal */
+    --lh-bg: #f3f8fa;            /* Fond        – arrière-plan */
+
+    --lh-muted: #5b7380;         /* texte secondaire */
+    --lh-placeholder: #93a6af;
+    --lh-border: #dce8ee;
+    --lh-blue-soft: #e3f2f8;     /* fond des badges / tuiles catégorie */
+    --lh-green-ink: #0b5340;     /* texte sur turquoise */
+    --lh-note: #3c5562;
+
+    --lh-footer-text: #d6ecf3;
+    --lh-footer-muted: #b9d9e6;
+    --lh-footer-copy: #9cc4d4;
+
+    --lh-radius-sm: 10px;
+    --lh-radius: 12px;
+    --lh-radius-md: 14px;
+    --lh-radius-lg: 18px;
+    --lh-shadow-card: 0 4px 18px 0 rgba(11, 79, 108, .08);
+    --lh-shadow-panel: 0 4px 16px 0 rgba(10, 51, 69, .06);
+
+    --lh-font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --lh-font-script: "Caveat", cursive;
+
+    /* Surcharge des variables Bootstrap */
+    --bs-body-font-family: var(--lh-font);
+    --bs-body-font-size: 15px;
+    --bs-body-color: var(--lh-ink);
+    --bs-body-bg: #fff;
+    --bs-primary: var(--lh-blue);
+    --bs-primary-rgb: 11, 79, 108;
+    --bs-secondary-color: var(--lh-muted);
+    --bs-border-color: var(--lh-border);
+    --bs-link-color: var(--lh-blue);
+    --bs-link-color-rgb: 11, 79, 108;
+    --bs-link-hover-color: var(--lh-sky);
+    --bs-link-hover-color-rgb: 95, 179, 203;
+    --bs-heading-color: var(--lh-ink);
+    --bs-border-radius: var(--lh-radius);
+}
+
+/* --------------------------------------------------------------------------
+   2. Typographie
+   -------------------------------------------------------------------------- */
+h1, .h1 { font-size: 44px; font-weight: 800; }
+h2, .h2 { font-size: 28px; font-weight: 700; }
+h3, .h3 { font-size: 18px; font-weight: 600; }
+h1, h2, h3, .h1, .h2, .h3 { line-height: 1.2; margin-bottom: 0; }
+
+.lh-lead { font-size: 15px; color: var(--lh-muted); }
+.lh-overline {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--lh-muted);
+}
+.lh-script {
+    font-family: var(--lh-font-script);
+    font-weight: 700;
+    font-size: 34px;
+    color: var(--lh-blue);
+}
+.text-muted-lh { color: var(--lh-muted) !important; }
+.bg-lh { background-color: var(--lh-bg) !important; }
+
+@media (max-width: 767.98px) {
+    h1, .h1 { font-size: 34px; }
+    h2, .h2 { font-size: 24px; }
+}
+
+/* Conteneur aligné sur la maquette (1440px, marges de 64px) */
+.lh-container {
+    width: 100%;
+    max-width: 1440px;
+    margin-inline: auto;
+    padding-inline: 64px;
+}
+@media (max-width: 991.98px) { .lh-container { padding-inline: 32px; } }
+@media (max-width: 575.98px) { .lh-container { padding-inline: 20px; } }
+
+/* --------------------------------------------------------------------------
+   3. Boutons
+   -------------------------------------------------------------------------- */
+.btn {
+    --bs-btn-padding-x: 22px;
+    --bs-btn-padding-y: 13px;
+    --bs-btn-font-size: 15px;
+    --bs-btn-font-weight: 600;
+    --bs-btn-line-height: normal;
+    --bs-btn-border-radius: var(--lh-radius);
+    --bs-btn-border-width: 1.5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+.btn-sm {
+    --bs-btn-padding-x: 16px;
+    --bs-btn-padding-y: 10px;
+    --bs-btn-font-size: 14px;
+}
+
+/* Bouton principal */
+.btn-primary {
+    --bs-btn-bg: var(--lh-blue);
+    --bs-btn-border-color: var(--lh-blue);
+    --bs-btn-hover-bg: #083d54;
+    --bs-btn-hover-border-color: #083d54;
+    --bs-btn-active-bg: #06324a;
+    --bs-btn-active-border-color: #06324a;
+    --bs-btn-disabled-bg: var(--lh-blue);
+    --bs-btn-disabled-border-color: var(--lh-blue);
+    --bs-btn-focus-shadow-rgb: 11, 79, 108;
+}
+
+/* Secondaire : fond blanc, bordure bleue */
+.btn-outline-primary {
+    --bs-btn-color: var(--lh-blue);
+    --bs-btn-bg: #fff;
+    --bs-btn-border-color: var(--lh-blue);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: var(--lh-blue);
+    --bs-btn-hover-border-color: var(--lh-blue);
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: var(--lh-blue);
+    --bs-btn-active-border-color: var(--lh-blue);
+    --bs-btn-focus-shadow-rgb: 11, 79, 108;
+}
+
+/* Bon plan : jaune soleil */
+.btn-sun {
+    --bs-btn-color: var(--lh-ink);
+    --bs-btn-bg: var(--lh-sun);
+    --bs-btn-border-color: var(--lh-sun);
+    --bs-btn-hover-color: var(--lh-ink);
+    --bs-btn-hover-bg: #f5c832;
+    --bs-btn-hover-border-color: #f5c832;
+    --bs-btn-active-color: var(--lh-ink);
+    --bs-btn-active-bg: #ecbd1f;
+    --bs-btn-active-border-color: #ecbd1f;
+    --bs-btn-focus-shadow-rgb: 255, 213, 79;
+}
+
+/* Bouton icône rond (favoris de la navigation, réseaux sociaux…) */
+.btn-icon {
+    --bs-btn-padding-x: 0;
+    --bs-btn-padding-y: 0;
+    --bs-btn-border-radius: 999px;
+    --bs-btn-border-width: 1px;
+    --bs-btn-bg: #fff;
+    --bs-btn-border-color: var(--lh-border);
+    --bs-btn-hover-bg: var(--lh-bg);
+    --bs-btn-hover-border-color: var(--lh-border);
+    --bs-btn-active-bg: var(--lh-blue-soft);
+    --bs-btn-active-border-color: var(--lh-border);
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+}
+.btn-icon.btn-icon-sm { width: 34px; height: 34px; border: 0; }
+.btn-icon.btn-icon-dark {
+    --bs-btn-bg: rgba(255, 255, 255, .12);
+    --bs-btn-border-color: transparent;
+    --bs-btn-hover-bg: rgba(255, 255, 255, .22);
+    --bs-btn-hover-border-color: transparent;
+    --bs-btn-active-bg: rgba(255, 255, 255, .3);
+    width: 38px;
+    height: 38px;
+}
+/* État actif (ex. favori) : seule l'icône change, le bouton garde son fond */
+.btn-icon .btn-icon-img-active { display: none; }
+.btn-icon[aria-pressed="true"] .btn-icon-img-active { display: inline; }
+.btn-icon[aria-pressed="true"]:has(.btn-icon-img-active) .btn-icon-img { display: none; }
+
+/* --------------------------------------------------------------------------
+   4. Chips (filtres) et badges
+   -------------------------------------------------------------------------- */
+.lh-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 16px;
+    border: 1px solid var(--lh-border);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--lh-ink);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: normal;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color .15s, border-color .15s;
+}
+.lh-chip:hover { border-color: var(--lh-sky); color: var(--lh-ink); }
+.lh-chip.active,
+.btn-check:checked + .lh-chip {
+    background: var(--lh-blue);
+    border-color: var(--lh-blue);
+    color: #fff;
+}
+.lh-chip img { width: 15px; height: 15px; }
+.lh-chip .lh-chip-icon-active { display: none; }
+.lh-chip.active .lh-chip-icon-active,
+.btn-check:checked + .lh-chip .lh-chip-icon-active { display: inline; }
+.lh-chip.active .lh-chip-icon:not(.lh-chip-icon-invert),
+.btn-check:checked + .lh-chip .lh-chip-icon:not(.lh-chip-icon-invert) { display: none; }
+.lh-chip.active .lh-chip-icon-invert,
+.btn-check:checked + .lh-chip .lh-chip-icon-invert { filter: brightness(0) invert(1); }
+.btn-check:focus-visible + .lh-chip { box-shadow: 0 0 0 .2rem rgba(95, 179, 203, .35); }
+
+.lh-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: normal;
+    white-space: nowrap;
+    background: var(--lh-blue-soft);
+    color: var(--lh-blue);
+}
+.lh-badge-free { background: var(--lh-turquoise); color: var(--lh-green-ink); }
+.lh-badge-white { background: #fff; color: var(--lh-blue); }
+.lh-badge-promo {
+    padding: 6px 10px;
+    border-radius: 10px;
+    background: var(--lh-sun);
+    color: var(--lh-ink);
+    font-size: 13px;
+    font-weight: 800;
+}
+
+/* --------------------------------------------------------------------------
+   5. Formulaires
+   -------------------------------------------------------------------------- */
+.form-label {
+    margin-bottom: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--lh-ink);
+}
+.form-control,
+.form-select {
+    padding: 12px 14px;
+    border: 1.5px solid var(--lh-border);
+    border-radius: var(--lh-radius-sm);
+    font-size: 15px;
+    line-height: 1.4;
+    color: var(--lh-ink);
+}
+.form-control::placeholder { color: var(--lh-muted); opacity: 1; }
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--lh-sky);
+    box-shadow: 0 0 0 .2rem rgba(95, 179, 203, .25);
+}
+.form-check-input {
+    width: 18px;
+    height: 18px;
+    margin-top: 0;
+    border: 1.5px solid var(--lh-blue);
+    border-radius: 4px;
+}
+.form-check-input:checked { background-color: var(--lh-blue); border-color: var(--lh-blue); }
+.form-check-input:focus { box-shadow: 0 0 0 .2rem rgba(95, 179, 203, .25); border-color: var(--lh-blue); }
+.form-check { display: flex; align-items: center; gap: 8px; padding-left: 0; }
+.form-check .form-check-input { float: none; margin-left: 0; }
+.form-check-label { font-size: 14px; color: var(--lh-ink); }
+
+/* Barre de recherche */
+.lh-search {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    background: #fff;
+    border: 1px solid var(--lh-border);
+    border-radius: var(--lh-radius-md);
+}
+.lh-search:focus-within {
+    border-color: var(--lh-sky);
+    box-shadow: 0 0 0 .2rem rgba(95, 179, 203, .25);
+}
+.lh-search input {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    font-size: 15px;
+    color: var(--lh-ink);
+}
+.lh-search input::placeholder { color: var(--lh-placeholder); }
+
+/* Panneau blanc (formulaire de connexion, etc.) */
+.lh-panel {
+    background: #fff;
+    border: 1px solid var(--lh-border);
+    border-radius: 16px;
+    box-shadow: var(--lh-shadow-panel);
+    padding: 36px;
+}
+@media (max-width: 575.98px) { .lh-panel { padding: 24px; } }
+
+/* --------------------------------------------------------------------------
+   6. Logo
+   -------------------------------------------------------------------------- */
+.lh-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+}
+.lh-logo-name { display: flex; flex-direction: column; line-height: normal; white-space: nowrap; }
+.lh-logo-title { font-size: 20px; font-weight: 800; letter-spacing: -.4px; color: var(--lh-blue); }
+.lh-logo-sub { font-size: 14px; font-weight: 600; font-style: italic; color: var(--lh-sky); }
+.lh-logo-light .lh-logo-title { color: #fff; }
+.lh-logo-light .lh-logo-sub { color: var(--lh-turquoise); }
+
+.lh-logo-lg { gap: 16px; }
+.lh-logo-lg img { width: 54.4px; height: 60.8px; }
+.lh-logo-lg .lh-logo-title { font-size: 32px; letter-spacing: -.64px; }
+.lh-logo-lg .lh-logo-sub { font-size: 22.4px; }
+
+/* --------------------------------------------------------------------------
+   7. Navigation
+   -------------------------------------------------------------------------- */
+.lh-navbar {
+    background: #fff;
+    border-bottom: 1px solid var(--lh-border);
+    padding: 0;
+}
+.lh-navbar .lh-container { display: flex; flex-wrap: wrap; align-items: center; gap: 0 48px; }
+.lh-navbar .navbar-brand { padding: 0; margin: 0; }
+.lh-navbar .navbar-toggler { border-color: var(--lh-border); }
+.lh-navbar .navbar-toggler:focus { box-shadow: 0 0 0 .2rem rgba(95, 179, 203, .25); }
+.lh-navbar .nav-link {
+    display: flex;
+    align-items: center;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--lh-muted);
+}
+.lh-navbar .nav-link:hover { color: var(--lh-blue); }
+.lh-navbar .nav-link.active { font-weight: 700; color: var(--lh-blue); }
+.lh-navbar-actions { display: flex; align-items: center; gap: 14px; }
+
+@media (min-width: 992px) {
+    .lh-navbar .lh-container { height: 84px; flex-wrap: nowrap; }
+    .lh-navbar .navbar-collapse { align-self: stretch; }
+    .lh-navbar .navbar-nav { height: 100%; flex: 1; justify-content: center; gap: 32px; }
+    .lh-navbar .nav-link {
+        height: 100%;
+        padding: 0;
+        border-bottom: 3px solid transparent;
+        border-top: 3px solid transparent; /* garde le texte centré */
+    }
+    .lh-navbar .nav-link.active { border-bottom-color: var(--lh-blue); }
+}
+@media (max-width: 991.98px) {
+    .lh-navbar .lh-container { min-height: 72px; justify-content: space-between; }
+    .lh-navbar .navbar-collapse { padding-bottom: 16px; }
+    .lh-navbar .navbar-nav { padding: 8px 0 16px; }
+    .lh-navbar .nav-link.active { box-shadow: inset 3px 0 0 var(--lh-blue); padding-left: 12px; }
+}
+
+/* --------------------------------------------------------------------------
+   8. Pied de page
+   -------------------------------------------------------------------------- */
+.lh-footer {
+    background: var(--lh-blue);
+    padding: 44px 0 22px;
+    color: var(--lh-footer-text);
+}
+.lh-footer-grid { display: flex; flex-wrap: wrap; gap: 32px 80px; margin-bottom: 28px; }
+.lh-footer-tagline { font-size: 14px; line-height: 1.6; color: var(--lh-footer-muted); margin: 14px 0 0; }
+.lh-footer-title { font-size: 15px; font-weight: 700; line-height: normal; color: #fff; margin-bottom: 10px; }
+.lh-footer-links { line-height: normal; list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.lh-footer-links a { font-size: 14px; color: var(--lh-footer-text); text-decoration: none; }
+.lh-footer-links a:hover { color: #fff; text-decoration: underline; }
+.lh-footer-links a.lh-footer-admin { font-size: 13px; font-weight: 600; color: #fff; }
+.lh-footer-social { display: flex; gap: 10px; margin-bottom: 12px; }
+.lh-footer .lh-script { font-size: 26px; color: var(--lh-turquoise); }
+.lh-footer-bottom {
+    border-top: 1px solid rgba(255, 255, 255, .15);
+    padding-top: 18px;
+    font-size: 13px;
+    color: var(--lh-footer-copy);
+}
+
+/* --------------------------------------------------------------------------
+   9. En-tête de section
+   -------------------------------------------------------------------------- */
+.lh-section-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px 24px;
+}
+.lh-section-header .lh-lead { margin: 4px 0 0; }
+.lh-link-arrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--lh-blue);
+    text-decoration: none;
+    white-space: nowrap;
+}
+.lh-link-arrow:hover { color: var(--lh-blue); text-decoration: underline; }
+
+/* --------------------------------------------------------------------------
+   10. Tuile catégorie
+   -------------------------------------------------------------------------- */
+.lh-category {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 92px;
+    height: 92px;
+    border-radius: var(--lh-radius-lg);
+    background: var(--lh-blue-soft);
+    color: var(--lh-blue);
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color .15s, transform .15s;
+}
+.lh-category:hover { background: #d3eaf3; color: var(--lh-blue); transform: translateY(-2px); }
+.lh-category img { width: 26px; height: 26px; }
+
+/* --------------------------------------------------------------------------
+   11. Carte activité
+   -------------------------------------------------------------------------- */
+.lh-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: #fff;
+    border: 0;
+    border-radius: var(--lh-radius-lg);
+    box-shadow: var(--lh-shadow-card);
+    height: 100%;
+}
+.lh-card-visual { position: relative; height: 150px; overflow: hidden; }
+.lh-card-visual > img.lh-card-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.lh-card-visual .lh-badge { position: absolute; top: 12px; left: 12px; }
+.lh-card-visual .lh-card-fav { position: absolute; top: 12px; right: 12px; }
+.lh-card-body { display: flex; flex-direction: column; gap: 8px; padding: 16px; flex: 1; }
+.lh-card-title { font-size: 16px; font-weight: 700; line-height: 1.3; color: var(--lh-ink); margin: 0; }
+.lh-card-meta { display: flex; align-items: center; gap: 6px; font-size: 13.5px; color: var(--lh-muted); }
+.lh-card-meta img { width: 14px; height: 14px; }
+.lh-card-price { display: flex; align-items: center; gap: 8px; min-height: 26px; }
+.lh-card-price-label { font-size: 15px; font-weight: 700; color: var(--lh-blue); }
+.lh-card-rating { display: flex; align-items: center; gap: 4px; margin-left: auto; font-size: 13px; font-weight: 600; }
+.lh-card-rating img { width: 13px; height: 13px; }
+.lh-card-body .btn { margin-top: auto; }
+
+/* --------------------------------------------------------------------------
+   12. Encadré de notes
+   -------------------------------------------------------------------------- */
+.lh-note {
+    background: var(--lh-bg);
+    border-radius: var(--lh-radius-lg);
+    padding: 24px;
+}
+.lh-note-title { font-size: 15px; font-weight: 700; margin-bottom: 10px; }
+.lh-note ul { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: 10px; }
+.lh-note li { font-size: 14px; line-height: 1.55; color: var(--lh-note); }
+
+/* --------------------------------------------------------------------------
+   13. Page de test des composants (styleguide)
+   -------------------------------------------------------------------------- */
+.lh-swatch { height: 110px; border: 1px solid var(--lh-border); border-radius: 16px; }
+.lh-swatch-name { font-size: 14px; font-weight: 700; margin-top: 4px; }
+.lh-swatch-meta { font-size: 13px; color: var(--lh-muted); line-height: 1.4; }
+.lh-demo-code {
+    display: block;
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--lh-muted);
+}
+
+/* --------------------------------------------------------------------------
+   14. Pages d'authentification (connexion, inscription, mot de passe oublié)
+   -------------------------------------------------------------------------- */
+.lh-auth { padding-block: 40px 80px; }
+
+/* Largeur des panneaux de formulaire, centrés */
+.lh-auth-panel { width: 100%; max-width: 480px; margin-inline: auto; }
+.lh-auth-panel-lg { max-width: 560px; }
+
+/* Séparateur dans un panneau */
+.lh-divider { margin-block: 24px; border-color: var(--lh-border); opacity: 1; }
+
+/* Message renvoyé par le formulaire */
+.lh-panel [role="status"]:not(:empty) {
+    display: flex;
+    gap: 12px;
+    margin: 18px 0 0;
+    padding: 12px 16px;
+    border-radius: var(--lh-radius-sm);
+    background: var(--lh-blue-soft);
+    color: var(--lh-blue);
+    font-size: 14px;
+}
+
+@media (max-width: 575.98px) {
+    .lh-auth { padding-block: 28px 44px; }
+}
