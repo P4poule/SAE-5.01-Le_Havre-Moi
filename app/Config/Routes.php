@@ -51,3 +51,11 @@ $routes->get('admin/contenus', 'Admin::contenus');
 $routes->get('admin/moderation', 'Admin::moderation');
 $routes->get('admin/utilisateurs', 'Admin::utilisateurs');
 $routes->get('admin/messages', 'Admin::messages');
+
+
+// ---------------------------------------------------------------------------
+// Controleurs
+// ---------------------------------------------------------------------------
+$routes->post('auth/connexion', 'Auth::connexion');
+$routes->post('auth/motdepasseoublie', 'Auth::motdepasseoublie');
+$routes->post('auth/deconnexion', 'Auth::deconnexion');
