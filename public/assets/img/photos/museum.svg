@@ -1,0 +1,18 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="320" height="200" viewBox="0 0 320 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Frame" clip-path="url(#clip0_0_141)">
+<path id="Vector" d="M320 0H0V200H320V0Z" fill="url(#paint0_linear_0_141)"/>
+<path id="Vector_2" d="M281.6 80H38.4V168H281.6V80Z" fill="#F5F8FA"/>
+<path id="Vector_3" d="M281.6 80H38.4V96H281.6V80Z" fill="#B9CDD7"/>
+<path id="Vector_4" opacity="0.6" d="M262.4 108H57.6V152H262.4V108Z" fill="#7FA8BC"/>
+<path id="Vector_5" d="M320 168H0V200H320V168Z" fill="#5FB3CB"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_141" x1="0" y1="0" x2="0" y2="200" gradientUnits="userSpaceOnUse">
+<stop stop-color="#CFE3EC"/>
+<stop offset="1" stop-color="#8FB7C9"/>
+</linearGradient>
+<clipPath id="clip0_0_141">
+<rect width="320" height="200" fill="white"/>
+</clipPath>
+</defs>
+</svg>
