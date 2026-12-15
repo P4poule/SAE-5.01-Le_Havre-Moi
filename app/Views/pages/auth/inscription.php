@@ -7,7 +7,7 @@
             <?= csrf_field() ?>
             <h1 class="h2 fw-bolder mb-4">Créer un compte</h1>
 
-            <?= component('formulaire/champ', ['name' => 'pseudo', 'label' => 'Nom d’utilisateur', 'placeholder' => 'Ex. : Jules B.', 'required' => true, 'attrs' => ['autocomplete' => 'nickname']]) ?>
+            <?= component('formulaire/champ', ['name' => 'pseudo', 'label' => 'Nom d’utilisateur', 'placeholder' => 'Sarah Croche', 'required' => true, 'attrs' => ['autocomplete' => 'nickname']]) ?>
             <?= component('formulaire/champ', ['name' => 'courriel', 'label' => 'Adresse e-mail', 'type' => 'email', 'placeholder' => 'prenom.nom@etu.univ-lehavre.fr', 'required' => true, 'attrs' => ['autocomplete' => 'email']]) ?>
             <?= component('formulaire/mots_de_passe') ?>
 
