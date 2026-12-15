@@ -13,7 +13,8 @@ Aller a la racine du projet et exécuter :
 ```
 php spark migrate
 php spark db:seed DatabaseSeeder
-php spark serve 
+npm install
+php spark serve
 ```
 *ne fermez pas le terminal !*
 
