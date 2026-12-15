@@ -2,23 +2,10 @@
 
 namespace App\Controllers;
 
+use App\Models\UtilisateurModele;
+
 class Auth extends BaseController
 {
-    /**
-     * Utilisateurs codés en dur (sans BDD)
-     * ⚠️ Mots de passe en clair = TEST UNIQUEMENT
-     */
-    private array $utilisateurs = [
-        'admin@test.com' => [
-            'nom'          => 'Admin',
-            'mot_de_passe' => 'admin123',
-        ],
-        'user@test.com' => [
-            'nom'          => 'Utilisateur',
-            'mot_de_passe' => 'util123',
-        ],
-    ];
-
     public function index(): string
     {
         return view('auth/connexion');
@@ -58,16 +45,27 @@ class Auth extends BaseController
             $email    = $this->request->getPost('email');
             $password = $this->request->getPost('password');
 
-            if (! isset($this->utilisateurs[$email])
-                || $this->utilisateurs[$email]['mot_de_passe'] !== $password) {
+            $utilisateurModele = new UtilisateurModele();
+            $utilisateurs = $utilisateurModele->recupererSelon(['mail' => $email]);
+            $utilisateur = $utilisateurs[0] ?? null;
+
+            if ($utilisateur === null
+                || ! password_verify($password, $utilisateur['hash_mdp'])) {
                 return redirect()->back()->withInput()
                                  ->with('erreur', 'Email ou mot de passe incorrect.');
+            }
+
+            if ($utilisateur['statut'] !== 'actif') {
+                return redirect()->back()->withInput()
+                                 ->with('erreur', 'Ce compte est suspendu ou banni.');
             }
 
             session()->set([
                 'connecte'   => true,
                 'user_email' => $email,
-                'user_nom'   => $this->utilisateurs[$email]['nom'],
+                'user_nom'   => $utilisateur['nom'],
+                'user_id'    => $utilisateur['id_utilisateur'],
+                'user_role'  => $utilisateur['niv_autor'],
             ]);
 
             return redirect()->to('/')->with('succes', 'Connexion réussie.');
@@ -102,9 +100,10 @@ class Auth extends BaseController
 
             $email = $this->request->getPost('email');
 
-            // Sans BDD on ne peut pas réinitialiser.
-            // On simule l'envoi (log) pour montrer le comportement.
-            if (isset($this->utilisateurs[$email])) {
+            $utilisateurModele = new UtilisateurModele();
+            $utilisateurs = $utilisateurModele->recupererSelon(['mail' => $email]);
+
+            if ($utilisateurs !== []) {
                 log_message('info', "Demande de réinitialisation pour : {$email}");
             }
 
