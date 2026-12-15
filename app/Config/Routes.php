@@ -29,6 +29,7 @@ $routes->get('bons-plans/(:num)', 'BonsPlans::show/$1');
 
 $routes->get('connexion', 'Auth::connexion');
 $routes->get('inscription', 'Auth::inscription');
+//MDP oublié
 
 // ---------------------------------------------------------------------------
 // Étudiant connecté
