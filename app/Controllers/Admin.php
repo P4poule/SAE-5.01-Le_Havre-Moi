@@ -45,6 +45,6 @@ class Admin extends BaseController
 
     private function onglet(string $tab, string $title): string
     {
-        return $this->page('admin/' . $tab, $title . ' · Admin', null, ['adminTab' => $tab]);
+        return $this->page('admin/' . $tab, $title . ' - Admin', null, ['adminTab' => $tab]);
     }
 }

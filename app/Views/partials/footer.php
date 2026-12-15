@@ -38,6 +38,6 @@
             </div>
         </div>
 
-        <div class="lh-footer-bottom">© <?= date('Y') ?> LeHavre &amp; Moi - Projet SAE 5.01 · IUT du Havre</div>
+        <div class="lh-footer-bottom">© <?= date('Y') ?> LeHavre &amp; Moi - Projet SAE 5.01 - IUT du Havre</div>
     </div>
 </footer>

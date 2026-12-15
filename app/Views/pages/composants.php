@@ -11,7 +11,7 @@ $code = static fn (string $snippet): string => '<code class="lh-demo-code">' . e
     <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
         <div class="d-flex flex-column gap-3">
             <?= component('logo', ['size' => 'lg', 'href' => false]) ?>
-            <p class="lh-lead mb-0">Page de test des composants · Plateforme web &amp; mobile pour les étudiants du Havre</p>
+            <p class="lh-lead mb-0">Page de test des composants - Plateforme web &amp; mobile pour les étudiants du Havre</p>
         </div>
         <p class="lh-script mb-0">Le Havre à portée de main !</p>
     </div>
@@ -42,11 +42,11 @@ $code = static fn (string $snippet): string => '<code class="lh-demo-code">' . e
         <section class="col-lg-6" aria-labelledby="t-typo">
             <h2 id="t-typo" class="lh-overline mb-3">Typographie – Inter</h2>
             <div class="d-flex flex-column gap-3">
-                <p class="h1">Titre H1 · 44</p>
-                <p class="h2">Titre H2 · 28</p>
-                <p class="h3">Titre de carte · 18</p>
-                <p class="lh-lead mb-0">Texte courant · 15 – lisible, contrasté, phrases courtes.</p>
-                <p class="lh-script mb-0">Accroche manuscrite · Caveat</p>
+                <p class="h1">Titre H1 - 44</p>
+                <p class="h2">Titre H2 - 28</p>
+                <p class="h3">Titre de carte - 18</p>
+                <p class="lh-lead mb-0">Texte courant - 15 – lisible, contrasté, phrases courtes.</p>
+                <p class="lh-script mb-0">Accroche manuscrite - Caveat</p>
             </div>
         </section>
 
@@ -65,7 +65,7 @@ $code = static fn (string $snippet): string => '<code class="lh-demo-code">' . e
                 <?= component('bouton', ['label' => 'Se connecter', 'icon' => 'interface/user', 'size' => 'sm']) ?>
                 <?= component('bouton_icone', ['icon' => 'interface/heart-nav', 'label' => 'Mes favoris']) ?>
             </div>
-            <?= $code("component('bouton', ['label' => 'Se connecter', 'icon' => 'interface/user', 'size' => 'sm'])  ·  component('bouton_icone', ['icon' => 'interface/heart-nav', 'label' => 'Mes favoris'])") ?>
+            <?= $code("component('bouton', ['label' => 'Se connecter', 'icon' => 'interface/user', 'size' => 'sm'])  -  component('bouton_icone', ['icon' => 'interface/heart-nav', 'label' => 'Mes favoris'])") ?>
 
             <div class="d-flex flex-wrap align-items-center gap-2 mt-3 mb-1">
                 <?= component('pastille', ['label' => 'Culture', 'icon' => 'categories/culture', 'iconActive' => 'pastilles/culture-active', 'active' => true, 'id' => 'chip-culture']) ?>
@@ -74,7 +74,7 @@ $code = static fn (string $snippet): string => '<code class="lh-demo-code">' . e
                 <?= component('badge', ['label' => 'Gratuit', 'variant' => 'free']) ?>
                 <?= component('badge', ['label' => '-50%', 'variant' => 'promo']) ?>
             </div>
-            <?= $code("component('pastille', ['label' => 'Nature', 'icon' => 'pastilles/leaf', 'name' => 'categories[]'])  ·  component('badge', ['label' => 'Gratuit', 'variant' => 'category|free|white|promo'])") ?>
+            <?= $code("component('pastille', ['label' => 'Nature', 'icon' => 'pastilles/leaf', 'name' => 'categories[]'])  -  component('badge', ['label' => 'Gratuit', 'variant' => 'category|free|white|promo'])") ?>
 
             <div class="mt-3 mb-1" style="max-width: 320px">
                 <?= component('barre_recherche') ?>
