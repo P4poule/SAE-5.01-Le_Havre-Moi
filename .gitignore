@@ -7,6 +7,7 @@
 
 # Environnement
 .env
+Claude.md
 
 # Fichiers générés par CodeIgniter (writable)
 /writable/cache/*
