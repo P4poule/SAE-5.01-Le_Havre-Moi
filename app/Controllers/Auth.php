@@ -2,127 +2,94 @@
 
 namespace App\Controllers;
 
+use App\Models\UtilisateurModele;
+
 class Auth extends BaseController
 {
-    /**
-     * Utilisateurs codés en dur (sans BDD)
-     * ⚠️ Mots de passe en clair = TEST UNIQUEMENT
-     */
-    private array $utilisateurs = [
-        'admin@test.com' => [
-            'nom'          => 'Admin',
-            'mot_de_passe' => 'admin123',
-        ],
-        'user@test.com' => [
-            'nom'          => 'Utilisateur',
-            'mot_de_passe' => 'util123',
-        ],
-    ];
-
-    public function index(): string
-    {
-        return view('auth/connexion');
-    }
-
-    // ------------------------------------------------------------
-    // CONNEXION
-    // ------------------------------------------------------------
+    // Valide les données envoyées, vérifie le compte puis ouvre la session.
     public function connexion()
     {
-        if ($this->request->is('post')) {
-            // ---- VÉRIFICATION DE SAISIE ----
-            $rules = [
-                'email' => [
-                    'rules'  => 'required|valid_email',
-                    'errors' => [
-                        'required'    => "L'email est obligatoire.",
-                        'valid_email' => "L'email n'est pas valide.",
-                    ],
-                ],
-                'password' => [
-                    'rules'  => 'required|min_length[6]',
-                    'errors' => [
-                        'required'   => 'Le mot de passe est obligatoire.',
-                        'min_length' => 'Le mot de passe doit contenir au moins 6 caractères.',
-                    ],
-                ],
-            ];
+        $rules = [
+            'email' => 'required|valid_email',
+            'password' => 'required|min_length[6]',
+        ];
 
-            if (! $this->validate($rules)) {
-                return view('auth/connexion', [
-                    'validation' => $this->validator,
-                    'email'      => $this->request->getPost('email'),
-                ]);
-            }
-
-            $email    = $this->request->getPost('email');
-            $password = $this->request->getPost('password');
-
-            if (! isset($this->utilisateurs[$email])
-                || $this->utilisateurs[$email]['mot_de_passe'] !== $password) {
-                return redirect()->back()->withInput()
-                                 ->with('erreur', 'Email ou mot de passe incorrect.');
-            }
-
-            session()->set([
-                'connecte'   => true,
-                'user_email' => $email,
-                'user_nom'   => $this->utilisateurs[$email]['nom'],
-            ]);
-
-            return redirect()->to('/')->with('succes', 'Connexion réussie.');
+        if (! $this->validate($rules)) {
+            return $this->response
+                ->setStatusCode(422)
+                ->setJSON(['message' => 'Email ou mot de passe invalide.']);
         }
 
-        return view('auth/connexion');
+        $email = trim((string) $this->request->getPost('email'));
+        $password = (string) $this->request->getPost('password');
+        $utilisateur = $this->authentifier($email, $password);
+
+        if ($utilisateur === null) {
+            return $this->response
+                ->setStatusCode(401)
+                ->setJSON(['message' => 'Email ou mot de passe incorrect.']);
+        }
+
+        session()->set([
+            'connecte' => true,
+            'user_id' => (int) $utilisateur['id_utilisateur'],
+            'user_email' => $utilisateur['mail'],
+            'user_nom' => $utilisateur['nom'],
+            'user_role' => $utilisateur['niv_autor'],
+        ]);
+
+        return $this->response->setJSON([
+            'message' => 'Connexion réussie.',
+            'utilisateur' => [
+                'id' => (int) $utilisateur['id_utilisateur'],
+                'nom' => $utilisateur['nom'],
+                'email' => $utilisateur['mail'],
+                'role' => $utilisateur['niv_autor'],
+            ],
+        ]);
     }
 
-    // ------------------------------------------------------------
-    // MOT DE PASSE OUBLIÉ
-    // ------------------------------------------------------------
+    // Recherche un utilisateur actif dont le mot de passe correspond.
+    public function authentifier(string $email, string $password): ?array
+    {
+        $utilisateurs = (new UtilisateurModele())->recupererSelon(['mail' => $email]);
+        $utilisateur = $utilisateurs[0] ?? null;
+
+        if ($utilisateur === null
+            || $utilisateur['statut'] !== 'actif'
+            || ! password_verify($password, $utilisateur['hash_mdp'])) {
+            return null;
+        }
+
+        return $utilisateur;
+    }
+
+    // Enregistre une demande de réinitialisation sans révéler si le compte existe.
     public function motdepasseoublie()
     {
-        if ($this->request->is('post')) {
-            // ---- VÉRIFICATION DE SAISIE ----
-            $rules = [
-                'email' => [
-                    'rules'  => 'required|valid_email',
-                    'errors' => [
-                        'required'    => "L'email est obligatoire.",
-                        'valid_email' => "L'email n'est pas valide.",
-                    ],
-                ],
-            ];
-
-            if (! $this->validate($rules)) {
-                return view('auth/motdepasseoublie', [
-                    'validation' => $this->validator,
-                    'email'      => $this->request->getPost('email'),
-                ]);
-            }
-
-            $email = $this->request->getPost('email');
-
-            // Sans BDD on ne peut pas réinitialiser.
-            // On simule l'envoi (log) pour montrer le comportement.
-            if (isset($this->utilisateurs[$email])) {
-                log_message('info', "Demande de réinitialisation pour : {$email}");
-            }
-
-            // Message identique que l'email existe ou non (sécurité)
-            return redirect()->to('/auth/motdepasseoublie')
-                             ->with('succes', 'Si cet email existe, un lien de réinitialisation a été envoyé.');
+        if (! $this->validate(['email' => 'required|valid_email'])) {
+            return $this->response
+                ->setStatusCode(422)
+                ->setJSON(['message' => "L'email n'est pas valide."]);
         }
 
-        return view('auth/motdepasseoublie');
+        $email = trim((string) $this->request->getPost('email'));
+        $utilisateurs = (new UtilisateurModele())->recupererSelon(['mail' => $email]);
+
+        if ($utilisateurs !== []) {
+            log_message('info', "Demande de réinitialisation pour : {$email}");
+        }
+
+        return $this->response->setJSON([
+            'message' => 'Si cet email existe, un lien de réinitialisation a été envoyé.',
+        ]);
     }
 
-    // ------------------------------------------------------------
-    // DÉCONNEXION
-    // ------------------------------------------------------------
+    // Supprime les données d'authentification de la session courante.
     public function deconnexion()
     {
+        session()->remove(array_keys($_SESSION));
         session()->destroy();
-        return redirect()->to('/auth/connexion')
-                         ->with('succes', 'Vous êtes déconnecté.');
+        return $this->response->setJSON(['message' => 'Vous êtes déconnecté.']);
     }
 }
