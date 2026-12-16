@@ -3,6 +3,9 @@
     const filtres = document.querySelector('.carte-filtres');
     const recherche = document.querySelector('.activites-recherche');
     const champ = recherche.elements.q;
+    const minimum = filtres.elements.prix_min;
+    const maximum = filtres.elements.prix_max;
+    const euros = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', minimumFractionDigits: 0 });
     const tri = document.querySelector('#tri-activites');
     const pages = document.querySelector('.activites-pages');
     const parPage = 6;
@@ -23,7 +26,6 @@
             element, nom, acces, prix: Number(prix), note: Number(note),
             texte: normaliser([nom, adresse, categories].join(' ')),
             categories: categories.split('|').map(normaliser),
-            tranche: Number(prix) === 0 ? 'gratuit' : prix < 5 ? 'moins-5' : prix <= 15 ? '5-15' : 'plus-15',
         };
     });
     const tris = {
@@ -35,14 +37,23 @@
     function afficher(page = 1) {
         const params = new URLSearchParams(new FormData(filtres));
         const categories = params.getAll('categorie[]');
-        const prix = params.getAll('prix[]');
+        if (!minimum.validity.valid || !maximum.validity.valid) return;
+        if (!minimum.value) params.delete('prix_min');
+        if (!maximum.value) params.delete('prix_max');
+        const bas = minimum.valueAsNumber || 0;
+        const haut = maximum.value === '' ? Infinity : maximum.valueAsNumber;
         const acces = params.getAll('accessibilite[]');
         const mots = normaliser(champ.value).split(' ');
         const selection = cases.filter(c => c.checked).map(c => c.labels[0].textContent.trim());
+        if (haut === 0) selection.push('Gratuit');
+        else if (maximum.value && minimum.value) selection.push(euros.format(bas) + ' – ' + euros.format(haut));
+        else if (maximum.value) selection.push('Jusqu’à ' + euros.format(haut));
+        else if (minimum.value) selection.push('À partir de ' + euros.format(bas));
+
         const resultats = activites.filter(a =>
             mots.every(mot => a.texte.includes(mot))
             && (!categories.length || categories.some(c => a.categories.includes(c)))
-            && (!prix.length || prix.includes(a.tranche))
+            && a.prix >= bas && a.prix <= haut
             && acces.every(critere => a.acces.includes(critere))
         ).sort(tris[tri.value]);
 
@@ -86,12 +97,17 @@
         caseFiltre.checked = initial.getAll(nom).includes(caseFiltre.value)
             || initial.getAll(nom.slice(0, -2)).includes(caseFiltre.value);
     }
+    for (const borne of [minimum, maximum]) {
+        borne.value = initial.get(borne.name) ?? '';
+        if (!borne.validity.valid) borne.value = '';
+    }
+    minimum.dispatchEvent(new Event('input', { bubbles: true }));
     if (Object.hasOwn(tris, initial.get('tri'))) tri.value = initial.get('tri');
     afficher(Number(initial.get('page')));
 
     champ.addEventListener('input', () => afficher());
     tri.addEventListener('change', () => afficher());
-    filtres.addEventListener('change', () => afficher());
+    filtres.addEventListener('input', () => afficher());
     for (const formulaire of [filtres, recherche]) {
         formulaire.addEventListener('submit', event => {
             event.preventDefault();
@@ -104,8 +120,8 @@
     filtres.addEventListener('reset', event => {
         event.preventDefault();
         for (const caseFiltre of cases) caseFiltre.checked = false;
-        champ.value = '';
+        champ.value = minimum.value = maximum.value = '';
         tri.selectedIndex = 0;
-        afficher();
+        minimum.dispatchEvent(new Event('input', { bubbles: true }));
     });
 })();

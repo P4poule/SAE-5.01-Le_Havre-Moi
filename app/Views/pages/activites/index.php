@@ -13,9 +13,7 @@ $groupes = [
         'culture' => 'Culture', 'nature' => 'Nature', 'sport' => 'Sport',
         'sorties' => 'Sorties', 'restaurants' => 'Restaurants', 'musique' => 'Musique',
     ]],
-    'prix' => ['titre' => 'Prix', 'options' => [
-        'gratuit' => 'Gratuit', 'moins-5' => 'Moins de 5 €', '5-15' => '5 € – 15 €', 'plus-15' => 'Plus de 15 €',
-    ]],
+    'prix' => ['plafond' => max(10, ceil(max([0, ...array_column($catalogue, 'prix')]) / 10) * 10)],
     'accessibilite' => ['titre' => 'Accessibilité', 'options' => [
         'tram' => 'Desservi en tram', 'bus' => 'Desservi en bus', 'pmr' => 'Accès PMR',
     ]],

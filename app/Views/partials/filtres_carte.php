@@ -15,6 +15,12 @@
 
     <div class="collapse d-lg-block" id="criteres-carte">
         <?php foreach ($groupes as $nom => $groupe): ?>
+            <?php if ($nom === 'prix' && isset($groupe['plafond'])): ?>
+                <div class="mt-3">
+                    <?= component('formulaire/fourchette_prix', $groupe) ?>
+                </div>
+                <?php continue ?>
+            <?php endif ?>
             <fieldset class="mt-3">
                 <legend class="float-none fs-6 fw-bold mb-1"><?= esc($groupe['titre']) ?></legend>
                 <?php foreach ($groupe['options'] as $valeur => $libelle): ?>
