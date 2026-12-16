@@ -127,7 +127,7 @@ class Compte extends BaseController
         }
 
         (new UtilisateurModele())->supprimer((int) $utilisateur['id_utilisateur']);
-        Auth::fermerSession();
+        Authentification::fermerSession();
 
         return redirect()->to(site_url('/'))->with('message', 'Ton compte a bien été supprimé.');
     }
@@ -143,7 +143,7 @@ class Compte extends BaseController
     // Le compte a été supprimé ou suspendu entre-temps : on ferme la session.
     private function sessionPerdue(): RedirectResponse
     {
-        Auth::fermerSession();
+        Authentification::fermerSession();
 
         return redirect()->to(site_url('connexion'))->with('message', 'Ta session a expiré, reconnecte-toi.');
     }
