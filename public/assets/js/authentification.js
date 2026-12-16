@@ -5,6 +5,7 @@
 //  - errors   : affichés sous les champs correspondants (sinon dans la zone [role="status"])
 //  - redirect : ou data-redirection sur le <form>, page ouverte après un succès
 //  - data-succes="id" sur le <form> : bloc affiché à la place du formulaire après un succès (ex. inscription)
+//  - data-erreurs-de="champ" sur un champ visible : y affiche les erreurs d'un champ caché (ex. courriel → identifiant)
 
 // Retire l'erreur affichée sous un champ.
 function effacerErreur(champ) {
@@ -28,7 +29,7 @@ function afficherErreur(champ, texte) {
     erreur.className = 'invalid-feedback d-block';
     erreur.id = `${champ.id}-error`;
     erreur.textContent = texte;
-    (champ.closest('.lh-password, .form-check') || champ).after(erreur);
+    (champ.closest('.lh-password, .input-group, .form-check') || champ).after(erreur);
     champ.setAttribute('aria-describedby', `${erreur.id} ${champ.getAttribute('aria-describedby') || ''}`.trim());
 }
 
@@ -89,7 +90,7 @@ document.querySelectorAll('.lh-auth form').forEach((formulaire) => {
             // Erreurs par champ ; celles qui ne correspondent à aucun champ vont dans la zone de statut
             const autres = [];
             Object.entries(donnees.errors || {}).forEach(([nom, texte]) => {
-                const champ = formulaire.elements[nom];
+                const champ = formulaire.querySelector(`[data-erreurs-de="${nom}"]`) || formulaire.elements[nom];
                 if (champ && champ.id) afficherErreur(champ, texte);
                 else autres.push(texte);
             });

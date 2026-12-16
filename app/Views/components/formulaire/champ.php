@@ -13,6 +13,7 @@
  * @var string|null $id
  * @var array       $attrs        Attributs supplémentaires (autocomplete, rows…)
  * @var bool        $toggle       Champ 'password' : bouton œil pour afficher le texte (défaut true)
+ * @var string|null $suffix       Texte fixe accolé à droite du champ (ex. '@etu.univ-lehavre.fr')
  */
 $id    ??= 'f-' . preg_replace('/[^a-z0-9_-]/i', '-', $name);
 $type  ??= 'text';
@@ -38,10 +39,15 @@ $common = ' id="' . esc($id, 'attr') . '" name="' . esc($name, 'attr') . '" clas
             <i class="bi bi-eye" aria-hidden="true"></i>
         </button>
     </div>
+    <?php elseif (! empty($suffix)): ?>
+    <div class="input-group lh-input-suffix">
+        <input type="<?= esc($type, 'attr') ?>" value="<?= esc($value, 'attr') ?>"<?= $common ?>>
+        <span class="input-group-text"><?= esc($suffix) ?></span>
+    </div>
     <?php else: ?>
     <input type="<?= esc($type, 'attr') ?>" value="<?= esc($value, 'attr') ?>"<?= $common ?>>
     <?php endif ?>
     <?php // Le champ étant enveloppé, la règle Bootstrap « .is-invalid ~ .invalid-feedback » ne s'applique plus : d-block ?>
-    <?php if (! empty($error)): ?><div class="invalid-feedback<?= $toggle ? ' d-block' : '' ?>" id="<?= esc($id, 'attr') ?>-error"><?= esc($error) ?></div><?php endif ?>
+    <?php if (! empty($error)): ?><div class="invalid-feedback<?= $toggle || ! empty($suffix) ? ' d-block' : '' ?>" id="<?= esc($id, 'attr') ?>-error"><?= esc($error) ?></div><?php endif ?>
     <?php if (! empty($help)): ?><div class="form-text" id="<?= esc($id, 'attr') ?>-help"><?= esc($help) ?></div><?php endif ?>
 </div>

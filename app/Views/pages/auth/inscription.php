@@ -8,15 +8,46 @@
             <?= csrf_field() ?>
             <h1 class="h2 fw-bolder mb-4">Créer un compte</h1>
 
-            <?= component('formulaire/champ', ['name' => 'pseudo', 'label' => 'Nom d’utilisateur', 'placeholder' => 'Sarah Croche', 'required' => true, 'attrs' => ['autocomplete' => 'nickname', 'maxlength' => 100]]) ?>
-            <?= component('formulaire/champ', ['name' => 'courriel', 'label' => 'Adresse e-mail', 'type' => 'email', 'placeholder' => 'prenom.nom@etu.univ-lehavre.fr', 'required' => true, 'attrs' => ['autocomplete' => 'email', 'maxlength' => 255]]) ?>
-            <?= component('formulaire/mots_de_passe') ?>
+            <?php // Envoyés au back-end, remplis par assets/js/inscription.js : pseudo = « Prénom Nom », courriel = identifiant + domaine ?>
+            <input type="hidden" name="pseudo">
+            <input type="hidden" name="courriel">
 
-            <div class="mb-3">
-                <?= component('formulaire/case_a_cocher', ['name' => 'conditions', 'label' => 'J’accepte la politique de confidentialité', 'required' => true]) ?>
+            <?php // Étape 1 : identité de l'étudiant ?>
+            <div class="row g-0 gx-sm-3">
+                <div class="col-sm-6">
+                    <?= component('formulaire/champ', ['name' => 'prenom', 'label' => 'Prénom', 'placeholder' => 'Sarah', 'required' => true, 'attrs' => ['autocomplete' => 'given-name', 'maxlength' => 50]]) ?>
+                </div>
+                <div class="col-sm-6">
+                    <?= component('formulaire/champ', ['name' => 'nom', 'label' => 'Nom', 'placeholder' => 'Croche', 'required' => true, 'attrs' => ['autocomplete' => 'family-name', 'maxlength' => 50, 'data-erreurs-de' => 'pseudo']]) ?>
+                </div>
             </div>
+            <?= component('bouton', ['label' => 'Continuer', 'block' => true, 'attrs' => ['id' => 'inscription-continuer', 'aria-controls' => 'inscription-etape-2']]) ?>
 
-            <?= component('bouton', ['label' => 'Créer mon compte', 'type' => 'submit', 'block' => true]) ?>
+            <?php // Étape 2 : adresse universitaire pré-remplie à partir du prénom et du nom, puis mot de passe ?>
+            <div id="inscription-etape-2" hidden>
+                <?= component('formulaire/champ', [
+                    'name'   => 'identifiant',
+                    'label'  => 'Adresse e-mail universitaire',
+                    'suffix' => '@etu.univ-lehavre.fr',
+                    'attrs'  => [
+                        'required'        => true,
+                        'maxlength'       => 64,
+                        'pattern'         => '[A-Za-z0-9._\-]+',
+                        'title'           => 'Lettres sans accent, chiffres, points et tirets uniquement.',
+                        'autocomplete'    => 'off',
+                        'autocapitalize'  => 'none',
+                        'spellcheck'      => 'false',
+                        'data-erreurs-de' => 'courriel',
+                    ],
+                ]) ?>
+                <?= component('formulaire/mots_de_passe') ?>
+
+                <div class="mb-3">
+                    <?= component('formulaire/case_a_cocher', ['name' => 'conditions', 'label' => 'J’accepte la politique de confidentialité', 'required' => true]) ?>
+                </div>
+
+                <?= component('bouton', ['label' => 'Créer mon compte', 'type' => 'submit', 'block' => true]) ?>
+            </div>
             <div role="status"></div>
 
             <hr class="lh-divider">
@@ -36,5 +67,6 @@
 <?= $this->endSection() ?>
 
 <?= $this->section('scripts') ?>
+<script src="<?= base_url('assets/js/inscription.js') ?>"></script>
 <script src="<?= base_url('assets/js/authentification.js') ?>"></script>
 <?= $this->endSection() ?>

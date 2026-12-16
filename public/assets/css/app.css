@@ -277,6 +277,22 @@ h1, h2, h3, .h1, .h2, .h3 { line-height: 1.2; margin-bottom: 0; }
     border-color: var(--lh-sky);
     box-shadow: 0 0 0 .2rem rgba(95, 179, 203, .25);
 }
+/* Champ avec texte fixe à droite, ex. domaine de l'adresse universitaire (formulaire/champ, option suffix) */
+.lh-input-suffix .input-group-text {
+    padding-inline: 14px;
+    border: 1.5px solid var(--lh-border);
+    border-radius: var(--lh-radius-sm);
+    background: var(--lh-blue-soft);
+    color: var(--lh-blue);
+    font-size: 15px;
+    font-weight: 600;
+}
+.lh-input-suffix .form-control { min-width: 0; }
+@media (max-width: 575.98px) {
+    .lh-input-suffix .form-control,
+    .lh-input-suffix .input-group-text { font-size: 14px; }
+    .lh-input-suffix .input-group-text { padding-inline: 10px; }
+}
 /* Champ mot de passe avec bouton œil (formulaire/champ) */
 .lh-password { position: relative; }
 .lh-password .form-control { padding-right: 48px; }
