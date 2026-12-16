@@ -270,6 +270,29 @@ h1, h2, h3, .h1, .h2, .h3 { line-height: 1.2; margin-bottom: 0; }
     border-color: var(--lh-sky);
     box-shadow: 0 0 0 .2rem rgba(95, 179, 203, .25);
 }
+/* Champ mot de passe avec bouton œil (formulaire/champ) */
+.lh-password { position: relative; }
+.lh-password .form-control { padding-right: 48px; }
+.lh-password .form-control.is-invalid { padding-right: 76px; background-position: right 48px center; }
+.lh-password .form-control::-ms-reveal { display: none; } /* œil natif d'Edge */
+.lh-password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 6px;
+    transform: translateY(-50%);
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--lh-radius-sm);
+    background: none;
+    font-size: 18px;
+    color: var(--lh-muted);
+}
+.lh-password-toggle:hover { color: var(--lh-ink); }
+.lh-password-toggle:focus-visible { outline: 2px solid var(--lh-sky); outline-offset: 1px; }
 .form-check-input {
     width: 18px;
     height: 18px;
