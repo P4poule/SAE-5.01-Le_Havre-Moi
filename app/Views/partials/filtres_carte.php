@@ -1,5 +1,5 @@
 <?php $nombreFiltres = array_sum(array_map('count', $filtres)); ?>
-<form class="lh-panel lh-carte-filtres" method="get" action="<?= site_url('carte') ?>" aria-label="Filtres de la carte">
+<form class="lh-panel lh-carte-filtres" method="get" action="<?= site_url($destination ?? 'carte') ?>" aria-label="Filtres des activités">
     <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
         <h2 class="h3 d-flex align-items-center gap-1">
             <img src="<?= esc(icon_url('interface/filtre'), 'attr') ?>" alt="" width="18" height="18">
@@ -15,7 +15,15 @@
 
     <div class="collapse d-lg-block" id="criteres-carte">
         <?php foreach ($groupes as $nom => $groupe): ?>
-            <?php if ($nom === 'accessibilite'): ?>
+            <?php // Groupe « prix » fourni par la page (activités) : fourchette à la place des cases à cocher ?>
+            <?php if ($nom === 'prix' && isset($groupe['plafond'])): ?>
+                <div class="mt-3">
+                    <?= component('formulaire/fourchette_prix', $groupe) ?>
+                </div>
+                <?php continue ?>
+            <?php endif ?>
+            <?php // Sinon (carte) : fourchette calculée sur les activités affichées, avant l'accessibilité ?>
+            <?php if ($nom === 'accessibilite' && ! isset($groupes['prix']) && isset($activites)): ?>
                 <div class="mt-3">
                     <?= component('formulaire/fourchette_prix', [
                         'plafond' => max(10, ceil((float) max([0, ...array_column($activites, 'prix')]) / 10) * 10),
