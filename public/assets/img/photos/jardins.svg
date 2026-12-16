@@ -1,0 +1,12 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="320" height="200" viewBox="0 0 320 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M320 0H0V200H320V0Z" fill="url(#paint0_linear_jardins)"/>
+<ellipse cx="79.4" cy="123.7" rx="70" ry="33.6" fill="#3E9C74"/>
+<ellipse cx="224.3" cy="127.1" rx="89.5" ry="30.8" fill="#2F7F5E"/>
+<path d="M320 158H0V200H320V158Z" fill="#A7E3D2"/>
+<defs>
+<linearGradient id="paint0_linear_jardins" x1="0" y1="0" x2="0" y2="200" gradientUnits="userSpaceOnUse">
+<stop stop-color="#D2ECDF"/>
+<stop offset="1" stop-color="#84C6A8"/>
+</linearGradient>
+</defs>
+</svg>

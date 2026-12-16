@@ -1,0 +1,15 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="320" height="200" viewBox="0 0 320 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M320 0H0V200H320V0Z" fill="url(#paint0_linear_volcan)"/>
+<path d="M57.6 92H32V200H57.6V92Z" fill="#C9D4DB"/>
+<path d="M102.4 112H64.3V200H102.4V112Z" fill="#AEBFC9"/>
+<path d="M123.4 34.8L131.5 53.3V200H115.2V53.3L123.4 34.8Z" fill="#F3E2B3"/>
+<path d="M189.1 99.7H144.3V200H189.1V99.7Z" fill="#A6B9C4"/>
+<path d="M230.5 80.7H201.9V200H230.5V80.7Z" fill="#C9D4DB"/>
+<path d="M297.6 114.8H240.5V200H297.6V114.8Z" fill="#AEBFC9"/>
+<defs>
+<linearGradient id="paint0_linear_volcan" x1="0" y1="0" x2="0" y2="200" gradientUnits="userSpaceOnUse">
+<stop stop-color="#3E7192"/>
+<stop offset="1" stop-color="#0A2B40"/>
+</linearGradient>
+</defs>
+</svg>
