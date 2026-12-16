@@ -1,0 +1,11 @@
+<svg width="740" height="330" viewBox="0 0 740 330" fill="none" xmlns="http://www.w3.org/2000/svg">
+<!-- Silhouette du Havre (bandeau de l'accueil) : immeubles Perret, église Saint-Joseph, docks -->
+<path d="M310 227H230V330H310V227Z" fill="#125471"/>
+<path d="M560 212H379V330H560V212Z" fill="#135572"/>
+<path d="M700 192H579V330H700V192Z" fill="#135572"/>
+<path d="M740 217H710V330H740V217Z" fill="#135572"/>
+<path d="M109 122H40V231H0V330H209V231H109V122Z" fill="#F3E2B3"/>
+<path d="M65 137H55V147H65V137ZM94 137H84V147H94V137ZM65 163H55V173H65V163ZM94 163H84V173H94V163Z" fill="#C9A85E"/>
+<path d="M336 11L353 71V330H320V71L336 11Z" fill="#F3E2B3"/>
+<path d="M344 112H330V152H344V112ZM344 172H330V212H344V172Z" fill="#C9A85E"/>
+</svg>

@@ -1,6 +1,6 @@
 (() => {
-    const filtres = document.querySelector('.carte-filtres');
-    const recherche = document.querySelector('.carte-recherche');
+    const filtres = document.querySelector('.lh-carte-filtres');
+    const recherche = document.querySelector('.lh-carte-recherche');
 
     const champ = recherche.elements.q;
     const cases = filtres.querySelectorAll('input[type="checkbox"]');
@@ -58,7 +58,7 @@
         const cle = [lat, lon].join(',');
         if (!lieux.has(cle)) {
             const marqueur = L.marker([lat, lon], {
-                icon: L.divIcon({ className: 'carte-point', iconSize: [24, 30], iconAnchor: [12, 30], popupAnchor: [0, -28] }),
+                icon: L.divIcon({ className: 'lh-carte-point', iconSize: [24, 30], iconAnchor: [12, 30], popupAnchor: [0, -28] }),
             });
             lieux.set(cle, { marqueur, lignes: [] });
         }
@@ -104,7 +104,7 @@
     function actualiserResultats() {
         const mots = normaliser(champ.value).split(' ');
         const parametres = new URLSearchParams(new FormData(filtres));
-        const categories = parametres.getAll('categorie[]');
+        const categories = parametres.getAll('categorie[]').map(normaliser);
         if (!minimum.validity.valid || !maximum.validity.valid) return;
         if (!minimum.value) parametres.delete('prix_min');
         if (!maximum.value) parametres.delete('prix_max');
@@ -141,7 +141,7 @@
             evenement.preventDefault();
             actualiserResultats();
             if (matchMedia('(max-width: 991.98px)').matches) {
-                document.querySelector('.carte-proximite').scrollIntoView();
+                document.querySelector('.lh-carte-proximite').scrollIntoView();
             }
         });
     }

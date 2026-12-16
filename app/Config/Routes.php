@@ -27,17 +27,23 @@ $routes->get('evenements/(:num)', 'Evenements::show/$1');
 $routes->get('bons-plans', 'BonsPlans::index');
 $routes->get('bons-plans/(:num)', 'BonsPlans::show/$1');
 
-$routes->get('connexion', 'Authentification::connexion');
-$routes->get('inscription', 'Authentification::inscription');
-$routes->get('mot-de-passe-oublie', 'Authentification::motDePasseOublie');
-$routes->get('reinitialiser-mot-de-passe/(:segment)', 'Authentification::reinitialiserMotDePasse/$1'); // lien reçu par e-mail
+$routes->get('connexion', 'Authentification::afficherConnexion');
+$routes->get('inscription', 'Authentification::afficherInscription');
+$routes->get('mot-de-passe-oublie', 'Authentification::afficherMotDePasseOublie');
+$routes->get('reinitialiser-mot-de-passe/(:segment)', 'Authentification::afficherReinitialisationMotDePasse/$1'); // lien reçu par e-mail
 
 // ---------------------------------------------------------------------------
 // Étudiant connecté
 // ---------------------------------------------------------------------------
-$routes->get('compte', 'Compte::index');
-$routes->get('compte/favoris', 'Compte::favoris');
-$routes->get('compte/propositions', 'Compte::propositions');
+// Filtre « connecte » : renvoie vers /connexion si l'utilisateur n'est pas connecté
+$routes->group('compte', ['filter' => 'connecte'], static function ($routes) {
+    $routes->get('/', 'Compte::index');
+    $routes->get('favoris', 'Compte::favoris');
+    $routes->get('propositions', 'Compte::propositions');
+    $routes->post('profil', 'Compte::modifierProfil');
+    $routes->post('mot-de-passe', 'Compte::modifierMotDePasse');
+    $routes->post('supprimer', 'Compte::supprimer');
+});
 $routes->get('communaute', 'Communaute::index');
 $routes->get('forum', 'Communaute::forum');
 
@@ -56,6 +62,9 @@ $routes->get('admin/messages', 'Admin::messages');
 // ---------------------------------------------------------------------------
 // Controleurs
 // ---------------------------------------------------------------------------
-$routes->post('auth/connexion', 'Auth::connexion');
-$routes->post('auth/motdepasseoublie', 'Auth::motdepasseoublie');
-$routes->post('auth/deconnexion', 'Auth::deconnexion');
+$routes->post('auth/connexion', 'Authentification::traiterConnexion');
+$routes->post('inscription', 'Authentification::traiterInscription');
+$routes->post('auth/inscription', 'Authentification::traiterInscription');
+$routes->get('auth/verifier-adresse/(:segment)', 'Authentification::verifierAdresseEmail/$1');
+$routes->post('auth/motdepasseoublie', 'Authentification::traiterMotDePasseOublie');
+$routes->post('auth/deconnexion', 'Authentification::traiterDeconnexion');

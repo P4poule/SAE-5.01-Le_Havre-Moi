@@ -32,6 +32,7 @@
     <?= $this->include('partials/navbar') ?>
 
     <main id="contenu" class="flex-grow-1 d-flex flex-column">
+        <?= $this->include('partials/message_flash') ?>
         <?= $this->renderSection('content') ?>
     </main>
 

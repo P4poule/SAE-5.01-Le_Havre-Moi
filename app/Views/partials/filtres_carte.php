@@ -1,16 +1,16 @@
 <?php $nombreFiltres = array_sum(array_map('count', $filtres)); ?>
-<form class="carte-panneau carte-filtres" method="get" action="<?= site_url('carte') ?>" aria-label="Filtres de la carte">
+<form class="lh-panel lh-carte-filtres" method="get" action="<?= site_url('carte') ?>" aria-label="Filtres de la carte">
     <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
         <h2 class="h3 d-flex align-items-center gap-1">
-            <i class="bi bi-filter text-primary" aria-hidden="true"></i>
+            <img src="<?= esc(icon_url('interface/filtre'), 'attr') ?>" alt="" width="18" height="18">
             <span class="d-none d-lg-inline">Filtres</span>
-            <button type="button" class="carte-basculer d-lg-none" data-bs-toggle="collapse"
+            <button type="button" class="lh-carte-basculer d-lg-none" data-bs-toggle="collapse"
                     data-bs-target="#criteres-carte" aria-expanded="false" aria-controls="criteres-carte">
                 Filtres<span id="nombre-filtres"><?= $nombreFiltres ? ' (' . $nombreFiltres . ')' : '' ?></span>
-                <i class="bi bi-chevron-down" aria-hidden="true"></i>
+                <img class="lh-carte-chevron" src="<?= esc(icon_url('interface/chev'), 'attr') ?>" alt="" width="15" height="15">
             </button>
         </h2>
-        <button type="reset" class="carte-reinitialiser">Réinitialiser</button>
+        <button type="reset" class="lh-carte-reinitialiser">Réinitialiser</button>
     </div>
 
     <div class="collapse d-lg-block" id="criteres-carte">
@@ -26,7 +26,7 @@
                 <legend class="float-none fs-6 fw-bold mb-1"><?= esc($groupe['titre']) ?></legend>
                 <?php foreach ($groupe['options'] as $valeur => $libelle): ?>
                     <?= component('formulaire/case_a_cocher', [
-                        'id'      => 'carte-' . $nom . '-' . $valeur,
+                        'id'      => 'carte-' . $nom . '-' . preg_replace('/[^a-z0-9_-]+/i', '-', (string) $valeur),
                         'name'    => $nom . '[]',
                         'value'   => $valeur,
                         'label'   => $libelle,
