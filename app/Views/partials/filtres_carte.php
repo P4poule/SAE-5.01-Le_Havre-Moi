@@ -1,5 +1,5 @@
 <?php $nombreFiltres = array_sum(array_map('count', $filtres)); ?>
-<form class="carte-panneau carte-filtres" method="get" action="<?= site_url('carte') ?>" aria-label="Filtres de la carte">
+<form class="carte-panneau carte-filtres" method="get" action="<?= site_url($destination ?? 'carte') ?>" aria-label="Filtres des activités">
     <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
         <h2 class="h3 d-flex align-items-center gap-1">
             <i class="bi bi-filter text-primary" aria-hidden="true"></i>

@@ -1,0 +1,38 @@
+.activites-recherche { max-width: 35rem; }
+
+.activites-contenu,
+.activites-grille {
+    display: grid;
+    gap: clamp(1rem, 1.5vw, 1.375rem);
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.activites-contenu {
+    align-items: start;
+    gap: clamp(1rem, 2vw, 1.75rem);
+}
+
+.activites-grille .lh-card-price { margin-top: auto; }
+.activites-grille .lh-card-body .btn { margin-top: 0; }
+.activites-grille .lh-card-visual > img.lh-card-img { object-fit: fill; }
+.activites-pages:not(:empty) { margin-top: 1.75rem; }
+.activites-pages .btn { min-width: 2.375rem; }
+
+#tri-activites {
+    color: var(--lh-muted);
+    border-radius: .625rem;
+    padding-block: .45rem;
+    padding-right: 2.5rem;
+}
+
+@media (min-width: 576px) {
+    .activites-grille { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (min-width: 992px) {
+    .activites-contenu { grid-template-columns: minmax(15rem, 270fr) minmax(0, 1014fr); }
+}
+
+@media (min-width: 1200px) {
+    .activites-grille { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
