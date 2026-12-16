@@ -80,6 +80,10 @@ $code = static fn (string $snippet): string => '<code class="lh-demo-code">' . e
                 <?= component('barre_recherche') ?>
             </div>
             <?= $code("component('barre_recherche', ['action' => site_url('recherche'), 'placeholder' => 'Rechercher…'])") ?>
+            <div class="mt-3 mb-1">
+                <?= component('formulaire/fourchette_prix', ['prefixe' => 'budget', 'plafond' => 80]) ?>
+            </div>
+            <?= $code("component('formulaire/fourchette_prix', ['prefixe' => 'budget', 'plafond' => 80])") ?>
         </section>
     </div>
 

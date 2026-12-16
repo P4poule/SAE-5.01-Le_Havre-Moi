@@ -12,14 +12,6 @@
             .replace(/[^a-z0-9]+/g, ' ').trim();
     }
 
-    function tranchePrix(valeur) {
-        if (valeur === '') return '';
-        const prix = Number(valeur);
-        if (prix === 0) return 'gratuit';
-        if (prix < 5) return 'moins-5';
-        return prix <= 15 ? '5-15' : 'plus-15';
-    }
-
     // Préparer les valeurs une seule fois, sans requête réseau à chaque lettre.
     const activites = Array.from(document.querySelectorAll('#resultats-carte li'), ligne => {
         const { categories, prix, transport, pmr } = ligne.dataset;
@@ -29,30 +21,111 @@
             ligne,
             texte: normaliser([ligne.querySelector('h3').textContent, categories, ligne.dataset.adresse].join(' ')),
             categories: categories.split('|').map(normaliser),
-            prix: tranchePrix(prix),
+            prix: prix === '' ? null : Number(prix),
             acces,
         };
     });
+
+    const minimum = filtres.elements.prix_min;
+    const maximum = filtres.elements.prix_max;
+    const parametresInitiaux = new URLSearchParams(location.search);
+    for (const saisie of [minimum, maximum]) {
+        saisie.value = parametresInitiaux.get(saisie.name) ?? '';
+        if (!saisie.validity.valid) saisie.value = '';
+    }
+
+    minimum.dispatchEvent(new Event('input', { bubbles: true }));
+
+    const centreHavre = [49.4944, 0.1079];
+    const zoomInitial = 13;
+    const carte = L.map('carte', { zoomControl: false }).setView(centreHavre, zoomInitial);
+
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    }).addTo(carte);
+
+    // Plusieurs activités peuvent partager exactement le même lieu.
+    const lieux = new Map();
+    for (const { ligne } of activites) {
+        const { latitude, longitude } = ligne.dataset;
+        if (!latitude.trim() || !longitude.trim()) continue;
+
+        const lat = Number(latitude);
+        const lon = Number(longitude);
+        if (!Number.isFinite(lat) || Math.abs(lat) > 90 || !Number.isFinite(lon) || Math.abs(lon) > 180) continue;
+
+        const cle = [lat, lon].join(',');
+        if (!lieux.has(cle)) {
+            const marqueur = L.marker([lat, lon], {
+                icon: L.divIcon({ className: 'carte-point', iconSize: [24, 30], iconAnchor: [12, 30], popupAnchor: [0, -28] }),
+            });
+            lieux.set(cle, { marqueur, lignes: [] });
+        }
+        lieux.get(cle).lignes.push(ligne);
+    }
+
+    function actualiserPoints() {
+        for (const lieu of lieux.values()) {
+            const { marqueur, lignes } = lieu;
+            const visibles = lignes.filter(ligne => !ligne.hidden);
+            if (lieu.visibles?.length === visibles.length && visibles.every((ligne, i) => ligne === lieu.visibles[i])) {
+                continue;
+            }
+            lieu.visibles = visibles;
+            if (!visibles.length) {
+                marqueur.remove();
+                continue;
+            }
+
+            const noms = visibles.map(ligne => ligne.querySelector('h3').textContent);
+            const contenu = document.createElement('div');
+            for (const nom of noms) {
+                const titre = document.createElement('strong');
+                titre.className = 'd-block';
+                titre.textContent = nom;
+                contenu.append(titre);
+            }
+            contenu.append(visibles[0].dataset.adresse);
+            if (marqueur.getPopup()) {
+                marqueur.setPopupContent(contenu);
+            } else {
+                marqueur.bindPopup(contenu, {
+                    autoPanPaddingTopLeft: [12, 68],
+                    autoPanPaddingBottomRight: [12, 24],
+                    maxWidth: 210,
+                });
+            }
+            marqueur.addTo(carte);
+            marqueur.getElement().setAttribute('aria-label', noms.join(', '));
+        }
+    }
 
     function actualiserResultats() {
         const mots = normaliser(champ.value).split(' ');
         const parametres = new URLSearchParams(new FormData(filtres));
         const categories = parametres.getAll('categorie[]');
-        const prix = parametres.getAll('prix[]');
+        if (!minimum.validity.valid || !maximum.validity.valid) return;
+        if (!minimum.value) parametres.delete('prix_min');
+        if (!maximum.value) parametres.delete('prix_max');
+        const prixActif = minimum.value !== '' || maximum.value !== '';
+        const prixMin = minimum.valueAsNumber || 0;
+        const prixMax = maximum.value === '' ? Infinity : maximum.valueAsNumber;
         const acces = parametres.getAll('accessibilite[]');
-        const nombre = categories.length + prix.length + acces.length;
+        const nombre = categories.length + Number(prixActif) + acces.length;
         document.querySelector('#nombre-filtres').textContent = nombre ? ' (' + nombre + ')' : '';
 
         let total = 0;
         for (const activite of activites) {
             const visible = mots.every(mot => activite.texte.includes(mot))
                 && (!categories.length || categories.some(c => activite.categories.includes(c)))
-                && (!prix.length || prix.includes(activite.prix))
+                && (!prixActif || (activite.prix !== null && activite.prix >= prixMin && activite.prix <= prixMax))
                 && acces.every(critere => activite.acces.includes(critere));
             activite.ligne.hidden = !visible;
             if (visible) total++;
         }
 
+        actualiserPoints();
         compteur.textContent = total + (total > 1 ? ' résultats' : ' résultat');
         aucunResultat.hidden = total !== 0;
         if (champ.value.trim()) parametres.set('q', champ.value.trim());
@@ -62,7 +135,7 @@
     }
 
     champ.addEventListener('input', actualiserResultats);
-    filtres.addEventListener('change', actualiserResultats);
+    filtres.addEventListener('input', actualiserResultats);
     for (const formulaire of [filtres, recherche]) {
         formulaire.addEventListener('submit', evenement => {
             evenement.preventDefault();
@@ -74,22 +147,13 @@
     }
 
     filtres.addEventListener('reset', evenement => {
-        // Le reset natif rétablirait les cases cochées à l’ouverture de l’URL.
+        // La carte efface aussi les critères présents à l’ouverture de l’URL.
         evenement.preventDefault();
         for (const caseFiltre of cases) caseFiltre.checked = false;
-        champ.value = '';
-        actualiserResultats();
+        champ.value = minimum.value = maximum.value = '';
+        minimum.dispatchEvent(new Event('input', { bubbles: true }));
     });
     actualiserResultats();
-
-    const centreHavre = [49.4944, 0.1079];
-    const zoomInitial = 13;
-    const carte = L.map('carte', { zoomControl: false }).setView(centreHavre, zoomInitial);
-
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 19,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-    }).addTo(carte);
 
     const agrandir = document.querySelector('[data-carte="agrandir"]');
     const reduire = document.querySelector('[data-carte="reduire"]');
