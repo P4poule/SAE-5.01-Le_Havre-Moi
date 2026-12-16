@@ -329,6 +329,78 @@ h1, h2, h3, .h1, .h2, .h3 { line-height: 1.2; margin-bottom: 0; }
 .form-check .form-check-input { float: none; margin-left: 0; }
 .form-check-label { font-size: 14px; color: var(--lh-ink); }
 
+/* Fourchette de prix */
+.lh-fourchette-prix .mb-3 {
+    flex: 1;
+    min-width: 0;
+    margin-bottom: 0 !important;
+}
+
+.lh-fourchette-prix .form-control { padding: .4rem .5rem; }
+
+/* Les poignées restent côte à côte quand les deux prix sont égaux. */
+.lh-echelle-prix {
+    --poignee: 20px;
+    position: relative;
+    height: 36px;
+    margin-top: .25rem;
+}
+
+.lh-echelle-prix::before,
+.lh-echelle-prix::after {
+    content: "";
+    position: absolute;
+    top: 16px;
+    height: 4px;
+    border-radius: 2px;
+}
+
+.lh-echelle-prix::before {
+    inset-inline: 10px;
+    background: var(--lh-border);
+}
+
+.lh-echelle-prix::after {
+    left: calc(10px + (100% - 40px) * var(--debut));
+    right: calc(10px + (100% - 40px) * (1 - var(--fin)));
+    background: var(--lh-blue);
+}
+
+.lh-echelle-prix input {
+    position: absolute;
+    z-index: 1;
+    width: calc(100% - var(--poignee));
+    height: 100%;
+    margin: 0;
+    appearance: none;
+    background: transparent;
+    pointer-events: none;
+}
+
+.lh-echelle-prix input:last-child { right: 0; }
+
+.lh-echelle-prix input::-webkit-slider-thumb {
+    appearance: none;
+    width: var(--poignee);
+    height: var(--poignee);
+    border: 3px solid var(--lh-blue);
+    border-radius: 50%;
+    background: white;
+    pointer-events: auto;
+    cursor: grab;
+}
+
+.lh-echelle-prix input::-moz-range-thumb {
+    box-sizing: border-box;
+    width: var(--poignee);
+    height: var(--poignee);
+    border: 3px solid var(--lh-blue);
+    border-radius: 50%;
+    background: white;
+    pointer-events: auto;
+    cursor: grab;
+}
+
 /* Barre de recherche */
 .lh-search {
     display: flex;

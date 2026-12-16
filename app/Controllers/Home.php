@@ -38,15 +38,6 @@ class Home extends BaseController
                 'titre' => 'Catégorie',
                 'options' => $categories,
             ],
-            'prix' => [
-                'titre' => 'Prix',
-                'options' => [
-                    'gratuit' => 'Gratuit',
-                    'moins-5' => 'Moins de 5 €',
-                    '5-15' => '5 € – 15 €',
-                    'plus-15' => 'Plus de 15 €',
-                ],
-            ],
             'accessibilite' => [
                 'titre' => 'Accessibilité',
                 'options' => [

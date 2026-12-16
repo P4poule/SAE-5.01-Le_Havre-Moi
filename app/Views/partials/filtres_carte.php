@@ -15,6 +15,13 @@
 
     <div class="collapse d-lg-block" id="criteres-carte">
         <?php foreach ($groupes as $nom => $groupe): ?>
+            <?php if ($nom === 'accessibilite'): ?>
+                <div class="mt-3">
+                    <?= component('formulaire/fourchette_prix', [
+                        'plafond' => max(10, ceil((float) max([0, ...array_column($activites, 'prix')]) / 10) * 10),
+                    ]) ?>
+                </div>
+            <?php endif ?>
             <fieldset class="mt-3">
                 <legend class="float-none fs-6 fw-bold mb-1"><?= esc($groupe['titre']) ?></legend>
                 <?php foreach ($groupe['options'] as $valeur => $libelle): ?>

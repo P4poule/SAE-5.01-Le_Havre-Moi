@@ -30,7 +30,8 @@ class ActiviteModele extends ModeleBase
     public function pourCarte(): array
     {
         $lignes = $this->select('activite.id_activite, activite.nom, activite.prix, activite.text_horaire,
-                lieu.adresse, lieu.acces_transport, lieu.acces_pmr, activite_categorie.intitule_categorie')
+                lieu.adresse, lieu.latitude, lieu.longitude, lieu.acces_transport, lieu.acces_pmr,
+                activite_categorie.intitule_categorie')
             ->join('lieu', 'lieu.id_lieu = activite.id_lieu', 'left')
             ->join('activite_categorie', 'activite_categorie.id_activite = activite.id_activite', 'left')
             ->where('activite.statut', 'valide')
