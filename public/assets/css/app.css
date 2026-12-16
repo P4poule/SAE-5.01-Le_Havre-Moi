@@ -425,7 +425,6 @@ h1, h2, h3, .h1, .h2, .h3 { line-height: 1.2; margin-bottom: 0; }
 .lh-footer-links { line-height: normal; list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }
 .lh-footer-links a { font-size: 14px; color: var(--lh-footer-text); text-decoration: none; }
 .lh-footer-links a:hover { color: #fff; text-decoration: underline; }
-.lh-footer-links a.lh-footer-admin { font-size: 13px; font-weight: 600; color: #fff; }
 .lh-footer-social { display: flex; gap: 10px; margin-bottom: 12px; }
 .lh-footer .lh-script { font-size: 26px; color: var(--lh-turquoise); }
 .lh-footer-bottom {
@@ -554,6 +553,22 @@ h1, h2, h3, .h1, .h2, .h3 { line-height: 1.2; margin-bottom: 0; }
     background: var(--lh-blue-soft);
     color: var(--lh-blue);
     font-size: 14px;
+}
+
+/* Confirmation affichée après l'inscription */
+.lh-auth-succes { text-align: center; }
+.lh-auth-succes:focus { outline: 0; }
+.lh-auth-succes-icone {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    margin-bottom: 16px;
+    border-radius: 50%;
+    background: var(--lh-turquoise);
+    color: var(--lh-green-ink);
+    font-size: 28px;
 }
 
 @media (max-width: 575.98px) {
