@@ -27,6 +27,90 @@ class Authentification extends BaseController
         return $this->page('auth/inscription', 'Inscription');
     }
 
+    public function traiterInscription()
+    {
+        $nom = trim((string) ($this->request->getPost('pseudo')
+            ?? $this->request->getPost('nom')));
+        $email = mb_strtolower(trim((string) ($this->request->getPost('courriel')
+            ?? $this->request->getPost('email'))));
+        $password = (string) ($this->request->getPost('mot_de_passe')
+            ?? $this->request->getPost('password'));
+        $confirmation = (string) ($this->request->getPost('confirmation')
+            ?? $this->request->getPost('password_confirmation'));
+        $conditions = $this->request->getPost('conditions');
+
+        $erreurs = [];
+
+        if ($nom === '') {
+            $erreurs['pseudo'] = 'Le nom est obligatoire.';
+        } elseif (mb_strlen($nom) > 100) {
+            $erreurs['pseudo'] = 'Le nom ne peut pas dépasser 100 caractères.';
+        }
+
+        if (! filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $erreurs['courriel'] = "L'adresse e-mail n'est pas valide.";
+        } elseif (mb_strlen($email) > 255) {
+            $erreurs['courriel'] = "L'adresse e-mail est trop longue.";
+        } elseif ((new UtilisateurModele())->recupererSelon(['mail' => $email]) !== []) {
+            $erreurs['courriel'] = 'Cette adresse e-mail est déjà utilisée.';
+        }
+
+        if (mb_strlen($password) < 8
+            || ! preg_match('/\p{Lu}/u', $password)
+            || ! preg_match('/\p{N}/u', $password)) {
+            $erreurs['mot_de_passe'] = 'Le mot de passe doit contenir au moins 8 caractères, une majuscule et un chiffre.';
+        }
+        if ($confirmation !== $password) {
+            $erreurs['confirmation'] = 'Les mots de passe ne correspondent pas.';
+        }
+        if (! in_array($conditions, [true, 1, '1', 'on', 'true'], true)) {
+            $erreurs['conditions'] = 'Tu dois accepter la politique de confidentialité.';
+        }
+
+        if ($erreurs !== []) {
+            return $this->response
+                ->setStatusCode(422)
+                ->setJSON(['message' => 'Inscription refusée.', 'errors' => $erreurs]);
+        }
+
+        $id = (new UtilisateurModele())->creer([
+            'nom' => $nom,
+            'mail' => $email,
+            'hash_mdp' => password_hash($password, PASSWORD_DEFAULT),
+            'niv_autor' => 'utilisateur',
+            'statut' => 'actif',
+            'token_verification' => null,
+            'date_expiration_token' => null,
+            'date_inscription' => date('Y-m-d H:i:s'),
+        ]);
+
+        if (! is_int($id) || $id < 1) {
+            return $this->response
+                ->setStatusCode(500)
+                ->setJSON(['message' => "Impossible de créer le compte pour le moment."]);
+        }
+
+        session()->regenerate(true);
+        session()->set([
+            'connecte' => true,
+            'user_id' => $id,
+            'user_email' => $email,
+            'user_nom' => $nom,
+            'user_role' => 'utilisateur',
+        ]);
+
+        return $this->response->setJSON([
+            'message' => 'Compte créé avec succès.',
+            'redirect' => site_url('compte'),
+            'utilisateur' => [
+                'id' => $id,
+                'nom' => $nom,
+                'email' => $email,
+                'role' => 'utilisateur',
+            ],
+        ]);
+    }
+
     public function afficherMotDePasseOublie(): string
     {
         return $this->page('auth/mot_de_passe_oublie', 'Mot de passe oublié');

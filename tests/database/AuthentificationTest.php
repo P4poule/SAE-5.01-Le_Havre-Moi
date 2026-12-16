@@ -69,6 +69,71 @@ final class AuthentificationTest extends CIUnitTestCase
         $reponse->assertSessionMissing('connecte');
     }
 
+    // Vérifie qu'une inscription valide crée un utilisateur actif et ouvre sa session.
+    public function testInscriptionReussit(): void
+    {
+        $reponse = $this->post('/inscription', [
+            'pseudo' => 'Paul Nouveau',
+            'courriel' => 'paul.nouveau@example.com',
+            'mot_de_passe' => 'Motdepasse1!',
+            'confirmation' => 'Motdepasse1!',
+            'conditions' => 'on',
+        ]);
+
+        $reponse->assertStatus(200);
+        $reponse->assertSessionHas('connecte', true);
+        $reponse->assertSessionHas('user_role', 'utilisateur');
+        $reponse->assertJSONFragment(['message' => 'Compte créé avec succès.']);
+    }
+
+    // Vérifie qu'une adresse déjà présente en base est refusée.
+    public function testInscriptionAdresseExistante(): void
+    {
+        $reponse = $this->post('/auth/inscription', [
+            'pseudo' => 'Camille Bis',
+            'courriel' => 'camille@example.com',
+            'mot_de_passe' => 'Motdepasse1!',
+            'confirmation' => 'Motdepasse1!',
+            'conditions' => 'on',
+        ]);
+
+        $reponse->assertStatus(422);
+        $reponse->assertSessionMissing('connecte');
+        $reponse->assertJSONFragment([
+            'errors' => ['courriel' => 'Cette adresse e-mail est déjà utilisée.'],
+        ]);
+    }
+
+    // Vérifie qu'un mot de passe de moins de 8 caractères est refusé.
+    public function testInscriptionRefuseUnMotDePasseDeSeptCaracteres(): void
+    {
+        $reponse = $this->post('/auth/inscription', [
+            'pseudo' => 'Paul Nouveau',
+            'courriel' => 'paul.faible@example.com',
+            'mot_de_passe' => 'Passwo1',
+            'confirmation' => 'Passwo1',
+            'conditions' => 'on',
+        ]);
+
+        $reponse->assertStatus(422);
+        $reponse->assertSessionMissing('connecte');
+    }
+
+    // Vérifie qu'un mot de passe de 8 caractères sans caractère spécial est accepté.
+    public function testInscriptionAccepteUnMotDePasseDeHuitCaracteresSansCaractereSpecial(): void
+    {
+        $reponse = $this->post('/auth/inscription', [
+            'pseudo' => 'Paul Nouveau',
+            'courriel' => 'paul.court@example.com',
+            'mot_de_passe' => 'Passwor1',
+            'confirmation' => 'Passwor1',
+            'conditions' => 'on',
+        ]);
+
+        $reponse->assertStatus(200);
+        $reponse->assertSessionHas('connecte', true);
+    }
+
     // Vérifie que la demande reste identique pour un compte inconnu.
     public function testMotDePasseOublieCompteInconnu(): void
     {

@@ -14,7 +14,7 @@ document.querySelectorAll('.lh-auth form').forEach((formulaire) => {
         evenement.preventDefault();
 
         // Formulaires sans route POST côté back-end : aucune donnée ne quitte la page.
-        if (!formulaire.hasAttribute('action')) {
+        if (!formulaire.hasAttribute('action') && !window.location.pathname.endsWith('/inscription')) {
             message.textContent = 'test';
             return;
         }
@@ -31,11 +31,15 @@ document.querySelectorAll('.lh-auth form').forEach((formulaire) => {
             });
             const donnees = await reponse.json().catch(() => ({}));
 
-            if (reponse.ok && formulaire.dataset.redirection) {
-                window.location.href = formulaire.dataset.redirection;
+            const redirection = donnees.redirect || formulaire.dataset.redirection;
+            if (reponse.ok && redirection) {
+                window.location.href = redirection;
                 return;
             }
-            message.textContent = donnees.message || 'Une erreur est survenue, réessaie plus tard.';
+            const premiereErreur = donnees.errors
+                ? Object.values(donnees.errors)[0]
+                : null;
+            message.textContent = premiereErreur || donnees.message || 'Une erreur est survenue, réessaie plus tard.';
         } catch {
             message.textContent = 'Impossible de joindre le serveur, vérifie ta connexion.';
         }

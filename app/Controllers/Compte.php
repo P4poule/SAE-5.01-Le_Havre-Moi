@@ -94,9 +94,11 @@ class Compte extends BaseController
         if (! password_verify($actuel, $utilisateur['hash_mdp'])) {
             $erreurs['mot_de_passe_actuel'] = 'Le mot de passe actuel est incorrect.';
         }
-        // Même règle que l'inscription : 8 caractères, dont une majuscule et un chiffre
-        if (mb_strlen($nouveau) < 8 || ! preg_match('/\p{Lu}/u', $nouveau) || ! preg_match('/\d/', $nouveau)) {
-            $erreurs['mot_de_passe'] = 'Le mot de passe doit contenir 8 caractères, dont une majuscule et un chiffre.';
+        // Même règle que l'inscription : 8 caractères minimum, majuscule et chiffre
+        if (mb_strlen($nouveau) < 8
+            || ! preg_match('/\p{Lu}/u', $nouveau)
+            || ! preg_match('/\p{N}/u', $nouveau)) {
+            $erreurs['mot_de_passe'] = 'Le mot de passe doit contenir au moins 8 caractères, une majuscule et un chiffre.';
         }
         if ($confirmation !== $nouveau) {
             $erreurs['confirmation'] = 'Les mots de passe ne correspondent pas.';

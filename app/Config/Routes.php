@@ -63,5 +63,7 @@ $routes->get('admin/messages', 'Admin::messages');
 // Controleurs
 // ---------------------------------------------------------------------------
 $routes->post('auth/connexion', 'Authentification::traiterConnexion');
+$routes->post('inscription', 'Authentification::traiterInscription');
+$routes->post('auth/inscription', 'Authentification::traiterInscription');
 $routes->post('auth/motdepasseoublie', 'Authentification::traiterMotDePasseOublie');
 $routes->post('auth/deconnexion', 'Authentification::traiterDeconnexion');
