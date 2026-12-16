@@ -1,5 +1,9 @@
 # Application LeHavre&Moi
 
+## Installer les dépendance nésésaire
+Aller sur le site d'installation de Node.js : 
+https://nodejs.org/en/download
+Installer l'installer selon votre support 
 ## Comment déployer l'application
 
 Mettre les information de votre bado dans un .env en copiant le contenu du ficher "env" : 
