@@ -65,7 +65,8 @@ $erreur     = static fn (string $form, string $champ): ?string => $formulaire ==
                                 <?= component('formulaire/champ', ['name' => 'nom', 'label' => 'Nom d’utilisateur', 'value' => old('nom') ?? $nom, 'required' => true, 'error' => $erreur('profil', 'nom'), 'attrs' => ['autocomplete' => 'nickname', 'maxlength' => 100]]) ?>
                             </div>
                             <div class="col-md-6">
-                                <?= component('formulaire/champ', ['name' => 'mail', 'label' => 'Adresse e-mail', 'type' => 'email', 'value' => old('mail') ?? $utilisateur['mail'], 'required' => true, 'error' => $erreur('profil', 'mail'), 'attrs' => ['autocomplete' => 'email']]) ?>
+                                <?php // Adresse non modifiable : en lecture seule, elle est renvoyée telle quelle avec le formulaire ?>
+                                <?= component('formulaire/champ', ['name' => 'mail', 'label' => 'Adresse e-mail', 'type' => 'email', 'value' => $utilisateur['mail'], 'error' => $erreur('profil', 'mail'), 'help' => 'L’adresse e-mail ne peut pas être modifiée.', 'attrs' => ['readonly' => true, 'autocomplete' => 'off']]) ?>
                             </div>
                         </div>
                         <p class="d-flex flex-wrap align-items-center gap-2 small text-muted-lh mb-3">
