@@ -1,28 +1,62 @@
-.carte-grille {
+/* ==========================================================================
+   Page carte interactive (complète app.css)
+   ========================================================================== */
+
+.lh-carte-grille {
     display: grid;
-    grid-template-columns: 270fr 640fr 346fr;
-    gap: clamp(1rem, 2vw, 1.75rem);
+    grid-template-columns: minmax(216px, 270fr) 640fr 346fr;
+    gap: clamp(16px, 2vw, 28px);
     align-items: start;
 }
 
-.carte-panneau {
-    background: white;
-    border-radius: var(--lh-radius-lg);
-    box-shadow: var(--lh-shadow-panel);
+/* Filtres : panneau .lh-panel avec un padding plus serré */
+.lh-carte-filtres { padding: clamp(16px, 1.6vw, 24px); }
+
+.lh-carte-filtres .form-check {
+    margin-bottom: 0;
+    min-height: 28px;
 }
 
-.carte-filtres { min-height: 93%; }
-.carte-proximite { min-height: 83%; }
+.lh-carte-filtres .form-check-label,
+.lh-carte-filtres .form-check-input { cursor: pointer; }
 
-.carte-zone {
+.lh-carte-basculer {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+}
+
+/* Chevron de la charte (pointe à droite) tourné vers le bas, puis vers le haut une fois ouvert */
+.lh-carte-chevron { transform: rotate(90deg); transition: transform .15s; }
+.lh-carte-basculer[aria-expanded="true"] .lh-carte-chevron { transform: rotate(-90deg); }
+
+.lh-carte-reinitialiser {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--lh-blue);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+}
+.lh-carte-reinitialiser:hover { text-decoration: underline; }
+
+.lh-carte-proximite { min-width: 0; overflow-wrap: anywhere; }
+
+.lh-carte-zone {
+    position: relative;
     width: 100%;
     aspect-ratio: 1;
-    min-height: 24rem;
+    min-height: 384px;
     border-radius: var(--lh-radius-lg);
-    position: relative;
+    background-color: var(--lh-blue-soft);
     isolation: isolate;
     overflow: hidden;
-    background-color: var(--lh-blue-soft);
 }
 
 #carte {
@@ -32,23 +66,33 @@
     font-family: var(--lh-font);
 }
 
-.carte-commandes {
+.lh-carte-recherche {
     position: absolute;
-    top: 1rem;
-    right: 1rem;
+    top: 16px;
+    left: 16px;
+    /* Réserver la place des commandes à droite, même sur mobile. */
+    width: min(300px, calc(100% - 88px));
+    padding: 8px 14px;
+    box-shadow: var(--lh-shadow-card);
 }
 
-.carte-commandes .btn-icon {
+.lh-carte-commandes {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+}
+
+.lh-carte-commandes .btn-icon {
     border-radius: var(--lh-radius-sm);
     box-shadow: var(--lh-shadow-panel);
 }
 
 @media (max-width: 991.98px) {
-    .carte-grille { grid-template-columns: 1fr; }
-    .carte-filtres, .carte-proximite { min-height: auto; }
-    .carte-proximite .carte-panneau { min-height: 8rem; }
-    .carte-zone {
+    .lh-carte-grille { grid-template-columns: 1fr; }
+    .lh-carte-filtres .form-check { min-height: 36px; }
+
+    .lh-carte-zone {
         min-height: 0;
-        max-height: 28rem;
+        max-height: 448px;
     }
 }

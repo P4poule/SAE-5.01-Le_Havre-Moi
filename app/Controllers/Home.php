@@ -14,7 +14,67 @@ class Home extends BaseController
 
     public function carte(): string
     {
-        return $this->page('carte', 'Carte interactive', 'carte');
+        $config = config('Database');
+        $connexion = $config->{$config->defaultGroup};
+        $demonstration = empty($connexion['database']) && empty($connexion['DSN']);
+        $activites = $demonstration
+            ? require APPPATH . 'Config/activites_carte_demo.php'
+            : model(\App\Models\ActiviteModele::class)->pourCarte();
+
+        // Catégories de la table `categorie` (ou, en démonstration, celles des données d'exemple).
+        $intitules = $demonstration
+            ? array_unique(array_merge(...array_column($activites, 'categories')))
+            : array_column(
+                model(\App\Models\CategorieModele::class)->orderBy('intitule_categorie')->findAll(),
+                'intitule_categorie'
+            );
+        $categories = [];
+        foreach ($intitules as $intitule) {
+            $categories[mb_strtolower($intitule)] = $intitule;
+        }
+
+        $groupes = [
+            'categorie' => [
+                'titre' => 'Catégorie',
+                'options' => $categories,
+            ],
+            'prix' => [
+                'titre' => 'Prix',
+                'options' => [
+                    'gratuit' => 'Gratuit',
+                    'moins-5' => 'Moins de 5 €',
+                    '5-15' => '5 € – 15 €',
+                    'plus-15' => 'Plus de 15 €',
+                ],
+            ],
+            'accessibilite' => [
+                'titre' => 'Accessibilité',
+                'options' => [
+                    'tram' => 'Desservi en tram',
+                    'bus' => 'Desservi en bus',
+                    'pmr' => 'Accès PMR',
+                ],
+            ],
+        ];
+
+        $filtres = [];
+        foreach ($groupes as $nom => $groupe) {
+            $valeurs = (array) $this->request->getGet($nom);
+            $filtres[$nom] = array_filter(
+                array_keys($groupe['options']),
+                static fn ($cle) => in_array($cle, $valeurs, true)
+            );
+        }
+
+        $recherche = $this->request->getGet('q');
+
+        return $this->page('carte', 'Carte interactive', 'carte', [
+            'activites' => $activites,
+            'demonstration' => $demonstration,
+            'recherche' => is_string($recherche) ? trim($recherche) : '',
+            'groupes' => $groupes,
+            'filtres' => $filtres,
+        ]);
     }
 
     /** Recherche globale : /recherche?q=plage (résultats regroupés par type). */
