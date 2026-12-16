@@ -8,7 +8,8 @@
  * @var float|null $maximum
  */
 $prefixe ??= 'prix';
-$plafond = max(0.01, (float) ($plafond ?? 50));
+$pas = 0.5;
+$plafond = max($pas, ceil((float) ($plafond ?? 50) / $pas) * $pas);
 ?>
 <fieldset class="lh-fourchette-prix" data-plafond="<?= esc((string) $plafond, 'attr') ?>">
     <legend class="float-none fs-6 fw-bold mb-1"><?= esc($legende ?? 'Prix') ?></legend>
@@ -19,13 +20,13 @@ $plafond = max(0.01, (float) ($plafond ?? 50));
                 'label' => $libelle,
                 'type'  => 'number',
                 'value' => $borne === 'min' ? ($minimum ?? '') : ($maximum ?? ''),
-                'attrs' => ['min' => 0, 'step' => '0.01', 'inputmode' => 'decimal'],
+                'attrs' => ['min' => 0, 'step' => $pas, 'inputmode' => 'decimal'],
             ]) ?>
         <?php endforeach ?>
     </div>
     <div class="lh-echelle-prix">
-        <input type="range" min="0" step="0.01" aria-label="Prix minimum en euros">
-        <input type="range" min="0" step="0.01" aria-label="Prix maximum en euros">
+        <input type="range" min="0" step="<?= $pas ?>" aria-label="Prix minimum en euros">
+        <input type="range" min="0" step="<?= $pas ?>" aria-label="Prix maximum en euros">
     </div>
     <small class="text-danger" role="alert" hidden>Le minimum doit être inférieur ou égal au maximum.</small>
 </fieldset>
