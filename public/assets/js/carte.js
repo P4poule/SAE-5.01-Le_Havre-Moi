@@ -1,6 +1,6 @@
 (() => {
-    const filtres = document.querySelector('.carte-filtres');
-    const recherche = document.querySelector('.carte-recherche');
+    const filtres = document.querySelector('.lh-carte-filtres');
+    const recherche = document.querySelector('.lh-carte-recherche');
 
     const champ = recherche.elements.q;
     const cases = filtres.querySelectorAll('input[type="checkbox"]');
@@ -37,7 +37,7 @@
     function actualiserResultats() {
         const mots = normaliser(champ.value).split(' ');
         const parametres = new URLSearchParams(new FormData(filtres));
-        const categories = parametres.getAll('categorie[]');
+        const categories = parametres.getAll('categorie[]').map(normaliser);
         const prix = parametres.getAll('prix[]');
         const acces = parametres.getAll('accessibilite[]');
         const nombre = categories.length + prix.length + acces.length;
@@ -68,7 +68,7 @@
             evenement.preventDefault();
             actualiserResultats();
             if (matchMedia('(max-width: 991.98px)').matches) {
-                document.querySelector('.carte-proximite').scrollIntoView();
+                document.querySelector('.lh-carte-proximite').scrollIntoView();
             }
         });
     }

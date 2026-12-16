@@ -1,31 +1,29 @@
-.carte-grille {
+/* ==========================================================================
+   Page carte interactive (complète app.css)
+   ========================================================================== */
+
+.lh-carte-grille {
     display: grid;
-    grid-template-columns: minmax(13.5rem, 270fr) 640fr 346fr;
-    gap: clamp(1rem, 2vw, 1.75rem);
+    grid-template-columns: minmax(216px, 270fr) 640fr 346fr;
+    gap: clamp(16px, 2vw, 28px);
     align-items: start;
 }
 
-.carte-panneau {
-    background: white;
-    border-radius: var(--lh-radius-lg);
-    box-shadow: var(--lh-shadow-panel);
-}
+/* Filtres : panneau .lh-panel avec un padding plus serré */
+.lh-carte-filtres { padding: clamp(16px, 1.6vw, 24px); }
 
-.carte-filtres {
-    padding: clamp(1rem, 1.6vw, 1.5rem);
-}
-
-.carte-filtres .form-check {
+.lh-carte-filtres .form-check {
     margin-bottom: 0;
-    min-height: 1.75rem;
+    min-height: 28px;
 }
 
-.carte-filtres .form-check-label,
-.carte-filtres .form-check-input {
-    cursor: pointer;
-}
+.lh-carte-filtres .form-check-label,
+.lh-carte-filtres .form-check-input { cursor: pointer; }
 
-.carte-basculer {
+.lh-carte-basculer {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
     padding: 0;
     border: 0;
     background: transparent;
@@ -33,34 +31,32 @@
     font: inherit;
 }
 
-.carte-basculer[aria-expanded="true"] i {
-    display: inline-block;
-    transform: rotate(180deg);
-}
+/* Chevron de la charte (pointe à droite) tourné vers le bas, puis vers le haut une fois ouvert */
+.lh-carte-chevron { transform: rotate(90deg); transition: transform .15s; }
+.lh-carte-basculer[aria-expanded="true"] .lh-carte-chevron { transform: rotate(-90deg); }
 
-.carte-reinitialiser {
+.lh-carte-reinitialiser {
+    padding: 0;
     border: 0;
     background: transparent;
-    padding: 0;
     color: var(--lh-blue);
-    font-size: .8125rem;
+    font-size: 13px;
     font-weight: 600;
     text-decoration: none;
 }
+.lh-carte-reinitialiser:hover { text-decoration: underline; }
 
-.carte-reinitialiser:hover { text-decoration: underline; }
+.lh-carte-proximite { min-width: 0; overflow-wrap: anywhere; }
 
-.carte-proximite { min-width: 0; overflow-wrap: anywhere; }
-
-.carte-zone {
+.lh-carte-zone {
+    position: relative;
     width: 100%;
     aspect-ratio: 1;
-    min-height: 24rem;
+    min-height: 384px;
     border-radius: var(--lh-radius-lg);
-    position: relative;
+    background-color: var(--lh-blue-soft);
     isolation: isolate;
     overflow: hidden;
-    background-color: var(--lh-blue-soft);
 }
 
 #carte {
@@ -70,34 +66,33 @@
     font-family: var(--lh-font);
 }
 
-.carte-recherche {
+.lh-carte-recherche {
     position: absolute;
-    top: 1rem;
-    left: 1rem;
+    top: 16px;
+    left: 16px;
     /* Réserver la place des commandes à droite, même sur mobile. */
-    width: min(18.75rem, calc(100% - 5.5rem));
-    padding: .5rem .875rem;
+    width: min(300px, calc(100% - 88px));
+    padding: 8px 14px;
     box-shadow: var(--lh-shadow-card);
 }
 
-.carte-commandes {
+.lh-carte-commandes {
     position: absolute;
-    top: 1rem;
-    right: 1rem;
+    top: 16px;
+    right: 16px;
 }
 
-.carte-commandes .btn-icon {
+.lh-carte-commandes .btn-icon {
     border-radius: var(--lh-radius-sm);
     box-shadow: var(--lh-shadow-panel);
 }
 
 @media (max-width: 991.98px) {
-    .carte-grille { grid-template-columns: 1fr; }
-    .carte-filtres .form-check { min-height: 2.25rem; }
+    .lh-carte-grille { grid-template-columns: 1fr; }
+    .lh-carte-filtres .form-check { min-height: 36px; }
 
-
-    .carte-zone {
+    .lh-carte-zone {
         min-height: 0;
-        max-height: 28rem;
+        max-height: 448px;
     }
 }

@@ -14,17 +14,29 @@ class Home extends BaseController
 
     public function carte(): string
     {
+        $config = config('Database');
+        $connexion = $config->{$config->defaultGroup};
+        $demonstration = empty($connexion['database']) && empty($connexion['DSN']);
+        $activites = $demonstration
+            ? require APPPATH . 'Config/activites_carte_demo.php'
+            : model(\App\Models\ActiviteModele::class)->pourCarte();
+
+        // Catégories de la table `categorie` (ou, en démonstration, celles des données d'exemple).
+        $intitules = $demonstration
+            ? array_unique(array_merge(...array_column($activites, 'categories')))
+            : array_column(
+                model(\App\Models\CategorieModele::class)->orderBy('intitule_categorie')->findAll(),
+                'intitule_categorie'
+            );
+        $categories = [];
+        foreach ($intitules as $intitule) {
+            $categories[mb_strtolower($intitule)] = $intitule;
+        }
+
         $groupes = [
             'categorie' => [
                 'titre' => 'Catégorie',
-                'options' => [
-                    'culture' => 'Culture',
-                    'nature' => 'Nature',
-                    'sport' => 'Sport',
-                    'sortie' => 'Sortie',
-                    'restauration' => 'Restauration',
-                    'rencontres' => 'Rencontres',
-                ],
+                'options' => $categories,
             ],
             'prix' => [
                 'titre' => 'Prix',
@@ -55,12 +67,6 @@ class Home extends BaseController
         }
 
         $recherche = $this->request->getGet('q');
-        $config = config('Database');
-        $connexion = $config->{$config->defaultGroup};
-        $demonstration = empty($connexion['database']) && empty($connexion['DSN']);
-        $activites = $demonstration
-            ? require APPPATH . 'Config/activites_carte_demo.php'
-            : model(\App\Models\ActiviteModele::class)->pourCarte();
 
         return $this->page('carte', 'Carte interactive', 'carte', [
             'activites' => $activites,
