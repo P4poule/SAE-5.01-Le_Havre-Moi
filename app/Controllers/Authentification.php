@@ -10,6 +10,9 @@ use CodeIgniter\HTTP\RedirectResponse;
  */
 class Authentification extends BaseController
 {
+    private const VERIFICATION_TOKEN_TTL = 86400;
+    private const VERIFICATION_RESEND_COOLDOWN = 60;
+
     /** /connexion?retour=/compte : après la connexion, l'utilisateur revient sur la page demandée. */
     public function afficherConnexion(): string|RedirectResponse
     {
@@ -29,6 +32,8 @@ class Authentification extends BaseController
 
     public function traiterInscription()
     {
+        $modele = new UtilisateurModele();
+        $compteEnAttente = null;
         $nom = trim((string) ($this->request->getPost('pseudo')
             ?? $this->request->getPost('nom')));
         $email = mb_strtolower(trim((string) ($this->request->getPost('courriel')
@@ -51,8 +56,15 @@ class Authentification extends BaseController
             $erreurs['courriel'] = "L'adresse e-mail n'est pas valide.";
         } elseif (mb_strlen($email) > 255) {
             $erreurs['courriel'] = "L'adresse e-mail est trop longue.";
-        } elseif ((new UtilisateurModele())->recupererSelon(['mail' => $email]) !== []) {
-            $erreurs['courriel'] = 'Cette adresse e-mail est déjà utilisée.';
+        } else {
+            $utilisateurs = $modele->recupererSelon(['mail' => $email]);
+            if ($utilisateurs !== []) {
+                if ($utilisateurs[0]['statut'] === 'en_attente') {
+                    $compteEnAttente = $utilisateurs[0];
+                } else {
+                    $erreurs['courriel'] = 'Cette adresse e-mail est déjà utilisée.';
+                }
+            }
         }
 
         if (mb_strlen($password) < 8
@@ -73,14 +85,40 @@ class Authentification extends BaseController
                 ->setJSON(['message' => 'Inscription refusée.', 'errors' => $erreurs]);
         }
 
-        $id = (new UtilisateurModele())->creer([
+        if ($compteEnAttente !== null) {
+            $expirationActuelle = strtotime((string) $compteEnAttente['date_expiration_token']);
+            $dernierEnvoi = $expirationActuelle === false
+                ? false
+                : $expirationActuelle - self::VERIFICATION_TOKEN_TTL;
+
+            if ($dernierEnvoi !== false && time() - $dernierEnvoi < self::VERIFICATION_RESEND_COOLDOWN) {
+                return $this->response
+                    ->setStatusCode(202)
+                    ->setJSON(['message' => 'Un lien de vérification a déjà été envoyé. Vérifie ta boîte e-mail.']);
+            }
+        }
+
+        if (! $this->courrielEstConfigure()) {
+            log_message('error', 'SMTP is not configured for email verification.');
+
+            return $this->response
+                ->setStatusCode(503)
+                ->setJSON(['message' => "L'envoi des courriels n'est pas configuré pour le moment."]);
+        }
+
+        if ($compteEnAttente !== null) {
+            return $this->renvoyerLienVerification($modele, $compteEnAttente);
+        }
+
+        $token = bin2hex(random_bytes(32));
+        $id = $modele->creer([
             'nom' => $nom,
             'mail' => $email,
             'hash_mdp' => password_hash($password, PASSWORD_DEFAULT),
             'niv_autor' => 'utilisateur',
-            'statut' => 'actif',
-            'token_verification' => null,
-            'date_expiration_token' => null,
+            'statut' => 'en_attente',
+            'token_verification' => hash('sha256', $token),
+            'date_expiration_token' => date('Y-m-d H:i:s', time() + self::VERIFICATION_TOKEN_TTL),
             'date_inscription' => date('Y-m-d H:i:s'),
         ]);
 
@@ -90,25 +128,58 @@ class Authentification extends BaseController
                 ->setJSON(['message' => "Impossible de créer le compte pour le moment."]);
         }
 
-        session()->regenerate(true);
-        session()->set([
-            'connecte' => true,
-            'user_id' => $id,
-            'user_email' => $email,
-            'user_nom' => $nom,
-            'user_role' => 'utilisateur',
-        ]);
+        if (! $this->envoyerCourrielVerification($email, $nom, $token)) {
+            if (! $modele->supprimer($id)) {
+                log_message('error', 'Unable to remove an unverified account after email delivery failed.');
+            }
 
-        return $this->response->setJSON([
-            'message' => 'Compte créé avec succès.',
-            'redirect' => site_url('compte'),
-            'utilisateur' => [
-                'id' => $id,
-                'nom' => $nom,
-                'email' => $email,
-                'role' => 'utilisateur',
-            ],
+            log_message('error', 'Unable to send email verification message.');
+
+            return $this->response
+                ->setStatusCode(503)
+                ->setJSON(['message' => "Le courriel de vérification n'a pas pu être envoyé. Réessaie plus tard."]);
+        }
+
+        return $this->response
+            ->setStatusCode(202)
+            ->setJSON(['message' => 'Compte créé. Vérifie ton adresse e-mail en cliquant sur le lien envoyé.']);
+    }
+
+    public function verifierAdresseEmail(string $token): RedirectResponse
+    {
+        $redirection = redirect()->to(site_url('connexion'));
+
+        if (preg_match('/\A[a-f0-9]{64}\z/i', $token) !== 1) {
+            return $redirection->with('message', 'Ce lien de vérification est invalide ou expiré.');
+        }
+
+        $modele = new UtilisateurModele();
+        $utilisateurs = $modele->recupererSelon([
+            'token_verification' => hash('sha256', $token),
+            'statut' => 'en_attente',
         ]);
+        $utilisateur = $utilisateurs[0] ?? null;
+
+        if ($utilisateur === null) {
+            return $redirection->with('message', 'Ce lien de vérification est invalide ou expiré.');
+        }
+
+        $expiration = strtotime((string) $utilisateur['date_expiration_token']);
+        if ($expiration === false || $expiration <= time()) {
+            return $redirection->with('message', 'Ce lien a expiré. Réinscris-toi avec la même adresse pour recevoir un nouveau lien.');
+        }
+
+        if (! $modele->modifier((int) $utilisateur['id_utilisateur'], [
+            'statut' => 'actif',
+            'token_verification' => null,
+            'date_expiration_token' => null,
+        ])) {
+            log_message('error', 'Unable to activate a verified user account.');
+
+            return $redirection->with('message', "La vérification n'a pas pu être enregistrée. Réessaie plus tard.");
+        }
+
+        return $redirection->with('message', 'Adresse e-mail vérifiée. Tu peux maintenant te connecter.');
     }
 
     public function afficherMotDePasseOublie(): string
@@ -180,6 +251,74 @@ class Authentification extends BaseController
         }
 
         return $utilisateur;
+    }
+
+    private function courrielEstConfigure(): bool
+    {
+        $configuration = config('Email');
+
+        return $configuration->protocol === 'smtp'
+            && $configuration->SMTPHost !== ''
+            && $configuration->SMTPPort > 0
+            && $configuration->fromEmail !== ''
+            && $configuration->SMTPUser !== ''
+            && trim($configuration->SMTPPass) !== '';
+    }
+
+    private function envoyerCourrielVerification(string $email, string $nom, string $token): bool
+    {
+        $configuration = config('Email');
+        $courriel = service('email');
+        $lien = site_url('auth/verifier-adresse/' . $token);
+
+        $courriel->setFrom($configuration->fromEmail, $configuration->fromName);
+        $courriel->setTo($email);
+        $courriel->setSubject('Vérifie ton adresse e-mail - Le Havre & Moi');
+        $courriel->setMessage(
+            "Bonjour {$nom},\n\n"
+            . "Pour vérifier ton adresse e-mail et activer ton compte, ouvre ce lien :\n"
+            . "{$lien}\n\n"
+            . "Ce lien est valable 24 heures. Si tu n'es pas à l'origine de cette inscription, ignore ce message."
+        );
+
+        return $courriel->send();
+    }
+
+    private function renvoyerLienVerification(UtilisateurModele $modele, array $utilisateur)
+    {
+        $id = (int) $utilisateur['id_utilisateur'];
+        $ancienJeton = $utilisateur['token_verification'];
+        $ancienneExpiration = $utilisateur['date_expiration_token'];
+        $token = bin2hex(random_bytes(32));
+
+        if (! $modele->modifier($id, [
+            'token_verification' => hash('sha256', $token),
+            'date_expiration_token' => date('Y-m-d H:i:s', time() + self::VERIFICATION_TOKEN_TTL),
+        ])) {
+            log_message('error', 'Unable to update an email verification token.');
+
+            return $this->response
+                ->setStatusCode(500)
+                ->setJSON(['message' => 'Impossible de générer un nouveau lien de vérification.']);
+        }
+
+        if (! $this->envoyerCourrielVerification($utilisateur['mail'], $utilisateur['nom'], $token)) {
+            if (! $modele->modifier($id, [
+                'token_verification' => $ancienJeton,
+                'date_expiration_token' => $ancienneExpiration,
+            ])) {
+                log_message('error', 'Unable to restore an email verification token after delivery failed.');
+            }
+            log_message('error', 'Unable to resend email verification message.');
+
+            return $this->response
+                ->setStatusCode(503)
+                ->setJSON(['message' => "Le courriel de vérification n'a pas pu être envoyé. Réessaie plus tard."]);
+        }
+
+        return $this->response
+            ->setStatusCode(202)
+            ->setJSON(['message' => 'Un nouveau lien de vérification vient de t’être envoyé.']);
     }
 
     // Enregistre une demande de réinitialisation sans révéler si le compte existe.

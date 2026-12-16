@@ -3,6 +3,9 @@
 namespace Tests\Database;
 
 use App\Database\Seeds\UtilisateurSeeder;
+use App\Models\UtilisateurModele;
+use CodeIgniter\Config\Services;
+use CodeIgniter\Email\Email;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\FeatureTestTrait;
@@ -69,9 +72,23 @@ final class AuthentificationTest extends CIUnitTestCase
         $reponse->assertSessionMissing('connecte');
     }
 
-    // Vérifie qu'une inscription valide crée un utilisateur actif et ouvre sa session.
+    // Vérifie qu'une inscription envoie le lien et laisse le compte en attente.
     public function testInscriptionReussit(): void
     {
+        $configuration = config('Email');
+        $ancienMotDePasseSmtp = $configuration->SMTPPass;
+        $configuration->SMTPPass = 'test-app-password';
+
+        $courriel = $this->createMock(Email::class);
+        $courriel->expects($this->once())->method('send')->willReturn(true);
+        $corpsCourriel = '';
+        $courriel->expects($this->once())
+            ->method('setMessage')
+            ->willReturnCallback(static function (string $message) use (&$corpsCourriel): void {
+                $corpsCourriel = $message;
+            });
+        Services::injectMock('email', $courriel);
+
         $reponse = $this->post('/inscription', [
             'pseudo' => 'Paul Nouveau',
             'courriel' => 'paul.nouveau@example.com',
@@ -80,10 +97,154 @@ final class AuthentificationTest extends CIUnitTestCase
             'conditions' => 'on',
         ]);
 
-        $reponse->assertStatus(200);
-        $reponse->assertSessionHas('connecte', true);
-        $reponse->assertSessionHas('user_role', 'utilisateur');
-        $reponse->assertJSONFragment(['message' => 'Compte créé avec succès.']);
+        $configuration->SMTPPass = $ancienMotDePasseSmtp;
+        Services::resetSingle('email');
+
+        $reponse->assertStatus(202);
+        $reponse->assertSessionMissing('connecte');
+        $reponse->assertJSONFragment([
+            'message' => 'Compte créé. Vérifie ton adresse e-mail en cliquant sur le lien envoyé.',
+        ]);
+
+        $utilisateur = (new UtilisateurModele())->recupererSelon(['mail' => 'paul.nouveau@example.com'])[0];
+        $this->assertSame('en_attente', $utilisateur['statut']);
+        $this->assertNotNull($utilisateur['token_verification']);
+        $this->assertSame(1, preg_match('/auth\/verifier-adresse\/([a-f0-9]{64})/', $corpsCourriel, $correspondance));
+
+        $verification = $this->get('/auth/verifier-adresse/' . $correspondance[1]);
+        $verification->assertRedirect();
+        $utilisateur = (new UtilisateurModele())->recupererSelon(['mail' => 'paul.nouveau@example.com'])[0];
+        $this->assertSame('actif', $utilisateur['statut']);
+        $this->assertNull($utilisateur['token_verification']);
+    }
+
+    public function testConnexionRefuseUnCompteNonVerifie(): void
+    {
+        (new UtilisateurModele())->creer([
+            'nom' => 'Paul En attente',
+            'mail' => 'paul.attente@example.com',
+            'hash_mdp' => password_hash('Motdepasse1!', PASSWORD_DEFAULT),
+            'niv_autor' => 'utilisateur',
+            'statut' => 'en_attente',
+            'token_verification' => hash('sha256', 'jeton-de-test'),
+            'date_expiration_token' => date('Y-m-d H:i:s', time() + 3600),
+            'date_inscription' => date('Y-m-d H:i:s'),
+        ]);
+
+        $reponse = $this->post('/auth/connexion', [
+            'email' => 'paul.attente@example.com',
+            'password' => 'Motdepasse1!',
+        ]);
+
+        $reponse->assertStatus(401);
+        $reponse->assertSessionMissing('connecte');
+    }
+
+    public function testVerificationActiveLeCompteEtConsommeLeJeton(): void
+    {
+        $token = str_repeat('a', 64);
+        $modele = new UtilisateurModele();
+        $id = $modele->creer([
+            'nom' => 'Paul En attente',
+            'mail' => 'paul.verification@example.com',
+            'hash_mdp' => password_hash('Motdepasse1!', PASSWORD_DEFAULT),
+            'niv_autor' => 'utilisateur',
+            'statut' => 'en_attente',
+            'token_verification' => hash('sha256', $token),
+            'date_expiration_token' => date('Y-m-d H:i:s', time() + 3600),
+            'date_inscription' => date('Y-m-d H:i:s'),
+        ]);
+
+        $reponse = $this->get('/auth/verifier-adresse/' . $token);
+
+        $reponse->assertRedirect();
+        $utilisateur = $modele->recupererParId($id);
+        $this->assertSame('actif', $utilisateur['statut']);
+        $this->assertNull($utilisateur['token_verification']);
+        $this->assertNull($utilisateur['date_expiration_token']);
+    }
+
+    public function testVerificationRefuseUnJetonExpire(): void
+    {
+        $token = str_repeat('b', 64);
+        $modele = new UtilisateurModele();
+        $id = $modele->creer([
+            'nom' => 'Paul Expiré',
+            'mail' => 'paul.expire@example.com',
+            'hash_mdp' => password_hash('Motdepasse1!', PASSWORD_DEFAULT),
+            'niv_autor' => 'utilisateur',
+            'statut' => 'en_attente',
+            'token_verification' => hash('sha256', $token),
+            'date_expiration_token' => date('Y-m-d H:i:s', time() - 3600),
+            'date_inscription' => date('Y-m-d H:i:s'),
+        ]);
+
+        $reponse = $this->get('/auth/verifier-adresse/' . $token);
+
+        $reponse->assertRedirect();
+        $this->assertSame('en_attente', $modele->recupererParId($id)['statut']);
+    }
+
+    public function testInscriptionRenvoieUnNouveauLienApresExpiration(): void
+    {
+        $modele = new UtilisateurModele();
+        $id = $modele->creer([
+            'nom' => 'Paul En attente',
+            'mail' => 'paul.renvoi@example.com',
+            'hash_mdp' => password_hash('Motdepasse1!', PASSWORD_DEFAULT),
+            'niv_autor' => 'utilisateur',
+            'statut' => 'en_attente',
+            'token_verification' => hash('sha256', 'ancien-jeton'),
+            'date_expiration_token' => date('Y-m-d H:i:s', time() - 3600),
+            'date_inscription' => date('Y-m-d H:i:s'),
+        ]);
+
+        $configuration = config('Email');
+        $ancienMotDePasseSmtp = $configuration->SMTPPass;
+        $configuration->SMTPPass = 'test-app-password';
+
+        $courriel = $this->createMock(Email::class);
+        $courriel->expects($this->once())->method('send')->willReturn(true);
+        Services::injectMock('email', $courriel);
+
+        $reponse = $this->post('/auth/inscription', [
+            'pseudo' => 'Paul En attente',
+            'courriel' => 'paul.renvoi@example.com',
+            'mot_de_passe' => 'Motdepasse1!',
+            'confirmation' => 'Motdepasse1!',
+            'conditions' => 'on',
+        ]);
+
+        $configuration->SMTPPass = $ancienMotDePasseSmtp;
+        Services::resetSingle('email');
+
+        $reponse->assertStatus(202);
+        $reponse->assertJSONFragment([
+            'message' => 'Un nouveau lien de vérification vient de t’être envoyé.',
+        ]);
+        $utilisateur = $modele->recupererParId($id);
+        $this->assertNotSame(hash('sha256', 'ancien-jeton'), $utilisateur['token_verification']);
+        $this->assertGreaterThan(time(), strtotime($utilisateur['date_expiration_token']));
+    }
+
+    public function testInscriptionSansMotDePasseSmtpNeCreePasDeCompte(): void
+    {
+        $configuration = config('Email');
+        $ancienMotDePasseSmtp = $configuration->SMTPPass;
+        $configuration->SMTPPass = '';
+
+        $reponse = $this->post('/auth/inscription', [
+            'pseudo' => 'Paul Nouveau',
+            'courriel' => 'paul.smtp@example.com',
+            'mot_de_passe' => 'Motdepasse1!',
+            'confirmation' => 'Motdepasse1!',
+            'conditions' => 'on',
+        ]);
+
+        $configuration->SMTPPass = $ancienMotDePasseSmtp;
+
+        $reponse->assertStatus(503);
+        $this->assertSame([], (new UtilisateurModele())->recupererSelon(['mail' => 'paul.smtp@example.com']));
     }
 
     // Vérifie qu'une adresse déjà présente en base est refusée.
@@ -122,6 +283,14 @@ final class AuthentificationTest extends CIUnitTestCase
     // Vérifie qu'un mot de passe de 8 caractères sans caractère spécial est accepté.
     public function testInscriptionAccepteUnMotDePasseDeHuitCaracteresSansCaractereSpecial(): void
     {
+        $configuration = config('Email');
+        $ancienMotDePasseSmtp = $configuration->SMTPPass;
+        $configuration->SMTPPass = 'test-app-password';
+
+        $courriel = $this->createMock(Email::class);
+        $courriel->expects($this->once())->method('send')->willReturn(true);
+        Services::injectMock('email', $courriel);
+
         $reponse = $this->post('/auth/inscription', [
             'pseudo' => 'Paul Nouveau',
             'courriel' => 'paul.court@example.com',
@@ -130,8 +299,11 @@ final class AuthentificationTest extends CIUnitTestCase
             'conditions' => 'on',
         ]);
 
-        $reponse->assertStatus(200);
-        $reponse->assertSessionHas('connecte', true);
+        $configuration->SMTPPass = $ancienMotDePasseSmtp;
+        Services::resetSingle('email');
+
+        $reponse->assertStatus(202);
+        $reponse->assertSessionMissing('connecte');
     }
 
     // Vérifie que la demande reste identique pour un compte inconnu.

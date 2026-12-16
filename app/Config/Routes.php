@@ -65,5 +65,6 @@ $routes->get('admin/messages', 'Admin::messages');
 $routes->post('auth/connexion', 'Authentification::traiterConnexion');
 $routes->post('inscription', 'Authentification::traiterInscription');
 $routes->post('auth/inscription', 'Authentification::traiterInscription');
+$routes->get('auth/verifier-adresse/(:segment)', 'Authentification::verifierAdresseEmail/$1');
 $routes->post('auth/motdepasseoublie', 'Authentification::traiterMotDePasseOublie');
 $routes->post('auth/deconnexion', 'Authentification::traiterDeconnexion');
