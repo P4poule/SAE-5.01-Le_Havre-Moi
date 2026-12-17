@@ -19,12 +19,24 @@
         if (pmr === '1') acces.push('pmr');
         return {
             ligne,
-            texte: normaliser([ligne.querySelector('h3').textContent, categories, ligne.dataset.adresse].join(' ')),
+            texte: normaliser([ligne.querySelector('h3').textContent.trim(), categories, ligne.dataset.adresse].join(' ')),
             categories: categories.split('|').map(normaliser),
             prix: prix === '' ? null : Number(prix),
             acces,
         };
     });
+
+    function creerApercu(ligne) {
+        return ligne.querySelector('template').content.cloneNode(true);
+    }
+
+    const dialogue = document.querySelector('.lh-dialogue-activite');
+    for (const { ligne } of activites) {
+        ligne.querySelector('.lh-ouvrir-apercu').addEventListener('click', () => {
+            dialogue.querySelector('.lh-dialogue-contenu').replaceChildren(creerApercu(ligne));
+            dialogue.showModal();
+        });
+    }
 
     const minimum = filtres.elements.prix_min;
     const maximum = filtres.elements.prix_max;
@@ -57,13 +69,42 @@
 
         const cle = [lat, lon].join(',');
         if (!lieux.has(cle)) {
-            const marqueur = L.marker([lat, lon], {
-                icon: L.divIcon({ className: 'lh-carte-point', iconSize: [24, 30], iconAnchor: [12, 30], popupAnchor: [0, -28] }),
-            });
+            const marqueur = L.marker([lat, lon], { icon: iconePoint(0) });
             lieux.set(cle, { marqueur, lignes: [] });
         }
         lieux.get(cle).lignes.push(ligne);
     }
+
+    function iconePoint(decalage) {
+        return L.divIcon({
+            className: 'lh-carte-point',
+            iconSize: [24, 30],
+            iconAnchor: [12 - decalage, 30],
+            popupAnchor: [decalage, -28],
+        });
+    }
+
+    // Décaler uniquement les icônes qui se recouvrent au zoom courant.
+    function espacerPoints() {
+        const positions = [];
+        for (const lieu of lieux.values()) {
+            const { marqueur } = lieu;
+            if (!carte.hasLayer(marqueur)) continue;
+            const { x, y } = carte.latLngToLayerPoint(marqueur.getLatLng());
+            let decalage = 0;
+            while (positions.some(p => Math.abs(p.x - x - decalage) < 28 && Math.abs(p.y - y) < 30)) {
+                decalage = decalage > 0 ? -decalage : 28 - decalage;
+            }
+            positions.push({ x: x + decalage, y });
+            if (decalage !== (lieu.decalage ?? 0)) {
+                marqueur.setIcon(iconePoint(decalage));
+                lieu.decalage = decalage;
+                marqueur.getElement().setAttribute('aria-label', lieu.libelle);
+            }
+        }
+    }
+
+    carte.on('zoomend', espacerPoints);
 
     function actualiserPoints() {
         for (const lieu of lieux.values()) {
@@ -78,14 +119,10 @@
                 continue;
             }
 
-            const noms = visibles.map(ligne => ligne.querySelector('h3').textContent);
+            const noms = visibles.map(ligne => ligne.querySelector('h3').textContent.trim());
             const contenu = document.createElement('div');
-            for (const nom of noms) {
-                const titre = document.createElement('strong');
-                titre.className = 'd-block';
-                titre.textContent = nom;
-                contenu.append(titre);
-            }
+            contenu.className = 'lh-apercus-carte';
+            for (const ligne of visibles) contenu.append(creerApercu(ligne));
             contenu.append(visibles[0].dataset.adresse);
             if (marqueur.getPopup()) {
                 marqueur.setPopupContent(contenu);
@@ -97,7 +134,8 @@
                 });
             }
             marqueur.addTo(carte);
-            marqueur.getElement().setAttribute('aria-label', noms.join(', '));
+            lieu.libelle = noms.join(', ');
+            marqueur.getElement().setAttribute('aria-label', lieu.libelle);
         }
     }
 
@@ -126,6 +164,7 @@
         }
 
         actualiserPoints();
+        espacerPoints();
         compteur.textContent = total + (total > 1 ? ' résultats' : ' résultat');
         aucunResultat.hidden = total !== 0;
         if (champ.value.trim()) parametres.set('q', champ.value.trim());
