@@ -36,7 +36,7 @@
         <?= $this->renderSection('content') ?>
     </main>
 
-    <?= $this->include('partials/footer') ?>
+    <?= $this->include(isset($adminTab) ? 'partials/footer_admin' : 'partials/footer') ?>
 
     <script src="<?= base_url('assets/vendor/bootstrap/js/bootstrap.bundle.min.js') ?>"></script>
     <script src="<?= base_url('assets/js/app.js') ?>"></script>
