@@ -53,7 +53,7 @@
                         <div>
                             <strong class="d-block"><?= esc($activite['nom']) ?></strong>
                             <span class="d-block text-muted-lh"><?= esc($tarif ?? 'Gratuit') ?></span>
-                            <a href="<?= esc($destination, 'attr') ?>">Voir la fiche →</a>
+                            <a href="<?= esc($destination, 'attr') ?>">Voir la fiche</a>
                         </div>
                     </article>
                 </template>

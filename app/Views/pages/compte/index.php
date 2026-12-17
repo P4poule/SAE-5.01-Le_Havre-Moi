@@ -5,7 +5,6 @@
  * @var array $utilisateur Ligne de la table utilisateur
  */
 $nom     = $utilisateur['nom'];
-$role    = $utilisateur['niv_autor'] === 'administrateur' ? 'Administrateur' : 'Étudiant';
 $inscrit = (new IntlDateFormatter('fr_FR', IntlDateFormatter::LONG, IntlDateFormatter::NONE))
     ->format(new DateTime($utilisateur['date_inscription']));
 $verifie = $utilisateur['token_verification'] === null;
@@ -26,25 +25,8 @@ $erreur     = static fn (string $form, string $champ): ?string => $formulaire ==
         </header>
 
         <div class="row g-4">
-            <!-- Menu du compte -->
-            <aside class="col-lg-3" aria-label="Mon compte">
-                <div class="lh-panel lh-compte-menu">
-                    <div class="lh-compte-user">
-                        <span class="lh-avatar" aria-hidden="true"><?= esc(initiales($nom)) ?></span>
-                        <div class="min-w-0">
-                            <p class="fw-bold mb-0 text-truncate"><?= esc(nom_court($nom)) ?></p>
-                            <p class="small text-muted-lh mb-0"><?= $role ?></p>
-                        </div>
-                    </div>
-                    <form method="post" action="<?= site_url('auth/deconnexion') ?>">
-                        <?= csrf_field() ?>
-                        <input type="hidden" name="retour" value="/">
-                        <button type="submit" class="lh-compte-lien lh-text-danger">
-                            <i class="bi bi-box-arrow-left" aria-hidden="true"></i>Se déconnecter
-                        </button>
-                    </form>
-                </div>
-            </aside>
+            <!-- Menu du compte (partagé avec Mes favoris, Mes propositions…) -->
+            <?= view('partials/compte_menu', ['compteActif' => 'profil'], ['saveData' => false]) ?>
 
             <div class="col-lg-9 d-flex flex-column gap-4">
                 <!-- Informations personnelles -->

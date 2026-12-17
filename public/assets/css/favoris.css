@@ -1,0 +1,40 @@
+/* Mon espace – Mes favoris (pages/compte/favoris, composant carte_favori) */
+
+.lh-favoris-grille {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 16px;
+}
+.lh-favoris-grille:empty { display: none; }
+
+.lh-favori {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 0;
+    transition: border-color .2s;
+}
+.lh-favori-img { width: 100%; height: 130px; object-fit: cover; background: var(--lh-blue-soft); }
+.lh-favori-body { display: flex; flex: 1; flex-direction: column; align-items: flex-start; padding: 14px 16px; }
+.lh-favori-titre { margin: 10px 0 8px; font-size: 16px; font-weight: 700; line-height: 1.3; }
+.lh-favori .lh-card-meta { font-size: 13px; }
+.lh-favori-visuel { position: relative; }
+.lh-favori-coeur { position: absolute; top: 10px; right: 10px; }
+.lh-favori-lien { margin-top: auto; }
+.lh-favori-body > .lh-card-meta:last-of-type { margin-bottom: 14px !important; }
+
+.lh-favoris-vide {
+    margin-top: 16px;
+    padding: 32px 24px;
+    border: 2px dashed var(--lh-border);
+    border-radius: 16px;
+    background: #fff;
+    text-align: center;
+}
+.lh-favoris-vide .bi { display: block; margin-bottom: 10px; font-size: 22px; color: var(--lh-blue); }
+.lh-favoris-erreur { margin: 16px 0 0; font-size: 14px; color: var(--lh-danger, #c0392b); }
+
+/* Favori retiré : la carte reste en place, grisée, pour pouvoir le remettre */
+.lh-favori-retire { border-style: dashed; }
+.lh-favori-retire .lh-favori-img,
+.lh-favori-retire .lh-favori-body { opacity: .55; }

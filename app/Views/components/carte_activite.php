@@ -26,6 +26,7 @@
             'label'    => ! empty($favorite) ? 'Retirer des favoris' : 'Ajouter aux favoris',
             'variant'  => 'small',
             'class'    => 'lh-card-fav',
+            'href'     => null, // sinon le $href de la carte est hérité et le cœur devient un lien
             'attrs'    => ['aria-pressed' => ! empty($favorite) ? 'true' : 'false', 'data-lh-favorite' => true],
         ]) ?>
     </div>

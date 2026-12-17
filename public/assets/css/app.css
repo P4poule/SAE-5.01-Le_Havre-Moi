@@ -767,7 +767,9 @@ h1, h2, h3, .h1, .h2, .h3 { line-height: 1.2; margin-bottom: 0; }
     color: var(--lh-ink);
     text-decoration: none;
 }
-.lh-compte-lien:hover { background: var(--lh-blue-soft); }
+.lh-compte-lien:hover,
+.lh-compte-lien.active { background: var(--lh-blue-soft); }
+.lh-compte-lien.active { font-weight: 700; color: var(--lh-blue); }
 .lh-compte-lien.lh-text-danger:hover { background: #fdecea; }
 .lh-compte-lien .bi { font-size: 17px; }
 
