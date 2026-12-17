@@ -39,6 +39,8 @@ $routes->get('reinitialiser-mot-de-passe/(:segment)', 'Authentification::affiche
 $routes->group('compte', ['filter' => 'connecte'], static function ($routes) {
     $routes->get('/', 'Compte::index');
     $routes->get('favoris', 'Compte::favoris');
+    $routes->get('favoris/ajouter/(:segment)/(:num)/(:num)', 'Favoris::ajouter/$1/$2/$3'); 
+    $routes->get('favoris/retirer/(:segment)/(:num)/(:num)', 'Favoris::retirer/$1/$2/$3');
     $routes->get('propositions', 'Compte::propositions');
     $routes->post('profil', 'Compte::modifierProfil');
     $routes->post('mot-de-passe', 'Compte::modifierMotDePasse');
