@@ -55,3 +55,10 @@ if (formulaire) {
         synchroniser();
     });
 }
+
+// « J'accepte » dans la fenêtre de la politique de confidentialité : coche la case du formulaire.
+document.querySelector('[data-accepter-conditions]')?.addEventListener('click', () => {
+    const conditions = document.querySelector('input[name="conditions"]');
+    conditions.checked = true;
+    conditions.dispatchEvent(new Event('input', { bubbles: true })); // efface l'erreur éventuelle
+});

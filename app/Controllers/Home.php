@@ -94,6 +94,11 @@ class Home extends BaseController
         return $this->page('infos/accessibilite', 'Accessibilité');
     }
 
+    public function confidentialite(): string
+    {
+        return $this->page('infos/confidentialite', 'Politique de confidentialité');
+    }
+
     /** Page de test des composants (charte graphique). */
     public function composants(): string
     {

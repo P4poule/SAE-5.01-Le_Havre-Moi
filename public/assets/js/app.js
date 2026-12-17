@@ -72,3 +72,8 @@ document.addEventListener('click', (event) => {
 document.querySelectorAll('.lh-flash .alert').forEach((alerte) => {
     setTimeout(() => bootstrap.Alert.getOrCreateInstance(alerte).close(), 6000);
 });
+
+// Sommaire des pages légales (partials/texte_legal) : surligne la section en cours de lecture.
+if (document.getElementById('sommaire')) {
+    new bootstrap.ScrollSpy(document.body, { target: '#sommaire', rootMargin: '0px 0px -60%' });
+}

@@ -1,0 +1,103 @@
+/* Page Communauté (pages/communaute/index) et composant post_communaute */
+
+.lh-communaute { padding-block: 40px 80px; }
+.lh-communaute-header { margin-bottom: 20px; }
+.lh-communaute-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+/* Trois colonnes : filtres | fil | encarts (une seule colonne sur mobile) */
+.lh-communaute-grille {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+}
+@media (min-width: 992px) {
+    .lh-communaute-grille { grid-template-columns: 240px minmax(0, 1fr); }
+    .lh-communaute-droite { grid-column: 1 / -1; }
+}
+@media (min-width: 1200px) {
+    .lh-communaute-grille { grid-template-columns: 240px minmax(0, 1fr) 300px; }
+    .lh-communaute-droite { grid-column: auto; }
+}
+.lh-communaute-gauche,
+.lh-communaute-fil,
+.lh-communaute-droite { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+
+.lh-communaute .lh-panel.lh-communaute-bloc,
+.lh-communaute .lh-panel.lh-post { padding: 20px; }
+.lh-communaute-bloc-titre { font-size: 18px; font-weight: 700; margin-bottom: 14px; }
+
+/* Filtres du fil : pastilles empilées */
+.lh-communaute-filtres { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+.lh-communaute-filtres .lh-chip { padding: 7px 14px; font-size: 13px; }
+
+.lh-communaute-regles { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px; }
+.lh-communaute-regles li { display: flex; gap: 10px; font-size: 14px; color: var(--lh-note); }
+.lh-communaute-regles .bi { color: var(--lh-blue); font-size: 12px; margin-top: 3px; }
+
+.lh-communaute-discussions { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px; }
+.lh-communaute-discussions li { display: flex; gap: 10px; }
+.lh-communaute-discussions .bi { color: var(--lh-blue); margin-top: 2px; }
+.lh-communaute-discussions a { font-size: 14px; font-weight: 700; color: var(--lh-ink); text-decoration: none; }
+.lh-communaute-discussions a:hover { color: var(--lh-blue); text-decoration: underline; }
+
+/* « Cette semaine » : lignes d'événement compactes */
+.lh-communaute-droite .lh-event { padding: 0; border: 0; box-shadow: none; }
+.lh-communaute-droite .lh-event-date { width: 44px; height: 44px; }
+.lh-communaute-droite .lh-event-day { font-size: 17px; }
+
+/* Encart « Tu connais un bon plan ? » en format colonne */
+.lh-communaute-promo { padding: 24px; }
+.lh-communaute-promo .lh-promo-title { font-size: 21px; }
+.lh-communaute-promo .lh-promo-text { font-size: 14px; margin-bottom: 18px; }
+
+/* Zone « Créer un post » */
+.lh-composer-ligne { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.lh-composer-ligne .form-control { flex: 1; min-width: 0; }
+@media (max-width: 575.98px) { .lh-composer-ligne { flex-wrap: wrap; } }
+
+/* Avatars colorés */
+.lh-avatar-blue { background: var(--lh-blue); color: #fff; }
+.lh-avatar-sun { background: var(--lh-sun); color: var(--lh-ink); }
+
+/* Élément du fil */
+.lh-post { display: flex; flex-direction: column; gap: 12px; }
+.lh-post-header { display: flex; align-items: center; gap: 12px; }
+.lh-post-author { flex: 1; min-width: 0; font-size: 14px; }
+.lh-post-meta { font-size: 13px; color: var(--lh-muted); }
+.lh-post-badge { align-self: flex-start; }
+.lh-post-link { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; font-size: 13px; color: var(--lh-muted); }
+.lh-post-rating { display: flex; gap: 2px; margin: 0; }
+.lh-post-title { font-size: 16px; font-weight: 700; margin: 0; }
+.lh-post-text { font-size: 14.5px; color: var(--lh-note); margin: 0; }
+
+.lh-post-reply,
+.lh-post-linked {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px;
+    border-radius: var(--lh-radius);
+    background: var(--lh-bg);
+    font-size: 14px;
+}
+.lh-post-reply { align-items: flex-start; }
+.lh-post-linked-img { flex-shrink: 0; width: 96px; height: 72px; border-radius: var(--lh-radius-sm); object-fit: cover; }
+.lh-post-linked-body { flex: 1; min-width: 0; }
+.lh-post-linked-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+.lh-post-linked-btn { flex-shrink: 0; }
+@media (max-width: 575.98px) {
+    .lh-post-linked { flex-wrap: wrap; }
+    .lh-post-linked-img { width: 100%; height: 120px; }
+}
+
+.lh-post-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.lh-post-footer:not(.lh-post-footer-sep) { justify-content: flex-start; }
+.lh-post-footer-sep { padding-top: 12px; border-top: 1px solid var(--lh-border); }

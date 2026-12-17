@@ -43,7 +43,13 @@
                 <?= component('formulaire/mots_de_passe') ?>
 
                 <div class="mb-3">
-                    <?= component('formulaire/case_a_cocher', ['name' => 'conditions', 'label' => 'J’accepte la politique de confidentialité', 'required' => true]) ?>
+                    <?php // Le lien ouvre la politique dans une fenêtre (le formulaire reste rempli) ; sans JavaScript, il ouvre la page ?>
+                    <?= component('formulaire/case_a_cocher', [
+                        'name'      => 'conditions',
+                        'required'  => true,
+                        'labelHtml' => 'J’ai lu et j’accepte la <a href="' . site_url('confidentialite') . '" target="_blank" data-bs-toggle="modal" data-bs-target="#modal-confidentialite">politique de confidentialité</a>',
+                        'help'      => 'Tes données servent uniquement au fonctionnement du site. Tu peux les modifier ou les supprimer à tout moment depuis Mon espace.',
+                    ]) ?>
                 </div>
 
                 <?= component('bouton', ['label' => 'Créer mon compte', 'type' => 'submit', 'block' => true]) ?>
@@ -64,6 +70,29 @@
         </section>
     </div>
 </div>
+
+<!-- Politique de confidentialité, consultable sans quitter le formulaire -->
+<div class="modal fade" id="modal-confidentialite" tabindex="-1" aria-labelledby="t-modal-confidentialite" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title h3 fw-bold" id="t-modal-confidentialite">Politique de confidentialité</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+            </div>
+            <div class="modal-body">
+                <?= view('partials/politique_confidentialite', ['niveau' => 'h3', 'sommaire' => false], ['saveData' => false]) ?>
+            </div>
+            <div class="modal-footer">
+                <?= component('bouton', ['label' => 'Fermer', 'variant' => 'secondary', 'size' => 'sm', 'attrs' => ['data-bs-dismiss' => 'modal']]) ?>
+                <?= component('bouton', ['label' => 'J’accepte', 'size' => 'sm', 'attrs' => ['data-bs-dismiss' => 'modal', 'data-accepter-conditions' => true]]) ?>
+            </div>
+        </div>
+    </div>
+</div>
+<?= $this->endSection() ?>
+
+<?= $this->section('styles') ?>
+<link rel="stylesheet" href="<?= base_url('assets/css/infos.css') ?>">
 <?= $this->endSection() ?>
 
 <?= $this->section('scripts') ?>
