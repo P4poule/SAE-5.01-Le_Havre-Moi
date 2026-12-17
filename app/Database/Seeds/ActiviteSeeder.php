@@ -9,6 +9,7 @@ class ActiviteSeeder extends Seeder
     {
         $data = [
             [
+                'id_lieu' => 2,
                 'utilisateur_propose' => 2,
                 'nom' => 'Visite du MuMa',
                 'prix' => 7.0,
@@ -24,6 +25,7 @@ class ActiviteSeeder extends Seeder
                 'motif_refus' => null,
             ],
             [
+                'id_lieu' => 1,
                 'utilisateur_propose' => 3,
                 'nom' => 'Balade sur la plage',
                 'prix' => 0.0,
@@ -39,6 +41,7 @@ class ActiviteSeeder extends Seeder
                 'motif_refus' => null,
             ],
             [
+                'id_lieu' => 4,
                 'utilisateur_propose' => 2,
                 'nom' => 'Visite des Jardins suspendus',
                 'prix' => 0.0,
@@ -54,6 +57,7 @@ class ActiviteSeeder extends Seeder
                 'motif_refus' => null,
             ],
             [
+                'id_lieu' => 1,
                 'utilisateur_propose' => 4,
                 'nom' => 'Cours de paddle',
                 'prix' => 25.0,
@@ -69,6 +73,7 @@ class ActiviteSeeder extends Seeder
                 'motif_refus' => null,
             ],
             [
+                'id_lieu' => 5,
                 'utilisateur_propose' => 3,
                 'nom' => 'Visite de l’église Saint-Joseph',
                 'prix' => 0.0,
@@ -84,6 +89,7 @@ class ActiviteSeeder extends Seeder
                 'motif_refus' => null,
             ],
             [
+                'id_lieu' => 6,
                 'utilisateur_propose' => 4,
                 'nom' => 'Atelier cuisine en famille',
                 'prix' => 30.0,
@@ -99,6 +105,7 @@ class ActiviteSeeder extends Seeder
                 'motif_refus' => null,
             ],
             [
+                'id_lieu' => 1,
                 'utilisateur_propose' => 6,
                 'nom' => 'Concours de vitesse en jet-ski',
                 'prix' => 50.0,

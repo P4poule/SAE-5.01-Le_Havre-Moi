@@ -123,3 +123,57 @@
         max-height: 448px;
     }
 }
+
+.lh-ouvrir-apercu {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    text-align: left;
+}
+
+.lh-ouvrir-apercu:hover,
+.lh-ouvrir-apercu:focus-visible { color: var(--lh-blue); text-decoration: underline; }
+
+.lh-dialogue-activite {
+    width: min(360px, 92vw);
+    padding: 16px;
+    border: 0;
+    border-radius: var(--lh-radius-lg);
+    color: var(--lh-ink);
+    box-shadow: var(--lh-shadow-card);
+}
+
+.lh-dialogue-activite::backdrop { background: rgb(20 49 63 / 45%); }
+
+.lh-apercu {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    overflow-wrap: anywhere;
+}
+
+.lh-apercu a { color: var(--lh-blue); font-weight: 600; }
+.lh-apercu-image { flex: none; display: block; }
+.lh-apercu img {
+    display: block;
+    width: 68px;
+    height: 62px;
+    object-fit: cover;
+    border-radius: var(--lh-radius-sm);
+}
+
+.lh-apercus-carte {
+    display: grid;
+    gap: 8px;
+    max-height: 180px;
+    overflow: auto;
+    color: var(--lh-ink);
+}
+
+.lh-dialogue-activite .lh-apercu {
+    display: grid;
+    padding: 8px;
+}
+
+.lh-dialogue-activite img { width: 100%; height: 160px; }
