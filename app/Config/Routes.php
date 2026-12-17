@@ -18,6 +18,7 @@ $routes->get('contact', 'Home::contact');
 $routes->get('a-propos', 'Home::aPropos');
 $routes->get('mentions-legales', 'Home::mentionsLegales');
 $routes->get('accessibilite', 'Home::accessibilite');
+$routes->get('confidentialite', 'Home::confidentialite');
 $routes->get('composants', 'Home::composants'); // page de test de la charte graphique (TEMPORAIRE)
 
 $routes->get('activites', 'Activites::index');

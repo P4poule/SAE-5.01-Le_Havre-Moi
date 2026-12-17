@@ -236,6 +236,7 @@ h1, h2, h3, .h1, .h2, .h3 { line-height: 1.2; margin-bottom: 0; }
 }
 .lh-badge-free { background: var(--lh-turquoise); color: var(--lh-green-ink); }
 .lh-badge-white { background: #fff; color: var(--lh-blue); }
+.lh-badge-sun { background: #fff3c4; color: #7a5a00; }
 .lh-badge-promo {
     padding: 6px 10px;
     border-radius: 10px;
