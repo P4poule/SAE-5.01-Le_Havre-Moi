@@ -23,10 +23,13 @@ $routes->get('composants', 'Home::composants'); // page de test de la charte gra
 
 $routes->get('activites', 'Activites::index');
 $routes->get('activites/(:num)', 'Activites::show/$1');
+$routes->post('activites/(:num)/commPost', 'Activites::ajoutCommentaire/$1');
 $routes->get('evenements', 'Evenements::index');
 $routes->get('evenements/(:num)', 'Evenements::show/$1');
+$routes->post('evenements/(:num)/commPost', 'Evenements::ajoutCommentaire/$1');
 $routes->get('bons-plans', 'BonsPlans::index');
 $routes->get('bons-plans/(:num)', 'BonsPlans::show/$1');
+$routes->post('bons-plans/(:num)/commPost', 'BonPlan::ajoutCommentaire/$1');
 
 $routes->get('connexion', 'Authentification::afficherConnexion');
 $routes->get('inscription', 'Authentification::afficherInscription');
