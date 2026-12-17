@@ -4,6 +4,7 @@ namespace App\Controllers;
 
 use App\Models\BonPlanModele;
 use App\Services\CatalogueService;
+use App\Models\AvisBonPlanModele;
 
 /**
  * Bons plans : offres, réductions et activités gratuites pour les étudiants.
@@ -33,6 +34,44 @@ class BonsPlans extends BaseController
                 'champ_prix' => 'bon_plan.nouveau_prix',
             ]
         );
+    }
+
+    public function ajoutCommentaire($idBonPlan)
+    {
+        $avisModele = new AvisBonPlanModele();
+
+        // Récupération de l'utilisateur connecté
+        $idUtilisateur = session()->get('id_utilisateur');
+
+        if (!$idUtilisateur) {
+            return redirect()->to('/connexion')
+                ->with('error', 'Vous devez être connecté pour commenter.');
+        }
+
+        // Récupération des données POST
+        $note = $this->request->getPost('note');
+        $commentaire = $this->request->getPost('commentaire');
+
+        // Vérification de la note
+        if (!is_numeric($note) || $note < 1 || $note > 5 || (int)$note != $note) {
+            return redirect()->back()->with('error', 'Note invalide.');
+        }
+
+        // Vérification du commentaire
+        if (empty(trim($commentaire))) {
+            return redirect()->back()->with('error', 'Le commentaire est obligatoire.');
+        }
+
+        // Insertion de l'avis
+        $avisModele->insert([
+            'id_utilisateur' => $idUtilisateur,
+            'id_bon_plan'    => $idBonPlan,
+            'note'           => $note,
+            'commentaire'    => trim($commentaire),
+            'date_avis'      => date('Y-m-d H:i:s')
+        ]);
+
+        return redirect()->back()->with('success', 'Votre avis a été ajouté.');
     }
 
     public function show(int $id): string

@@ -4,6 +4,7 @@ namespace App\Controllers;
 
 use App\Models\EvenementModele;
 use App\Services\CatalogueService;
+use App\Models\AvisEvenementModele;
 
 /**
  * Événements étudiants du Havre : liste et fiche détaillée.
@@ -44,6 +45,44 @@ class Evenements extends BaseController
                 'champ_categorie' => 'type_evenement.intitule_type',
             ]
         );
+    }
+
+    public function ajoutCommentaire($idEvenement)
+    {
+        $avisModele = new AvisEvenementModele();
+
+        // Récupération de l'utilisateur connecté
+        $idUtilisateur = session()->get('id_utilisateur');
+
+        if (!$idUtilisateur) {
+            return redirect()->to('/connexion')
+                ->with('error', 'Vous devez être connecté pour commenter.');
+        }
+
+        // Récupération des données POST
+        $note = $this->request->getPost('note');
+        $commentaire = $this->request->getPost('commentaire');
+
+        // Vérification de la note
+        if (!is_numeric($note) || $note < 1 || $note > 5 || (int)$note != $note) {
+            return redirect()->back()->with('error', 'Note invalide.');
+        }
+
+        // Vérification du commentaire
+        if (empty(trim($commentaire))) {
+            return redirect()->back()->with('error', 'Le commentaire est obligatoire.');
+        }
+
+        // Insertion de l'avis
+        $avisModele->insert([
+            'id_utilisateur' => $idUtilisateur,
+            'id_evenement'   => $idEvenement,
+            'note'           => $note,
+            'commentaire'    => trim($commentaire),
+            'date_avis'      => date('Y-m-d H:i:s')
+        ]);
+
+        return redirect()->back()->with('success', 'Votre avis a été ajouté.');
     }
 
     public function show(int $id): string
