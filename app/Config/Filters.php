@@ -2,6 +2,7 @@
 
 namespace Config;
 
+use App\Filters\Administrateur;
 use App\Filters\Connecte;
 use CodeIgniter\Config\Filters as BaseFilters;
 use CodeIgniter\Filters\Cors;
@@ -36,6 +37,7 @@ class Filters extends BaseFilters
         'pagecache'     => PageCache::class,
         'performance'   => PerformanceMetrics::class,
         'connecte'      => Connecte::class,
+        'admin'         => Administrateur::class,
     ];
 
     /**
