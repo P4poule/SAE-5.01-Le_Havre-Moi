@@ -1,10 +1,10 @@
 // Mon espace – Mes favoris : filtre par type, retrait et remise en favori.
 //
 // Le cœur bascule l'état de la carte sans la faire disparaître (un clic par erreur se rattrape) :
-//  - cœur plein → retire : GET data-retirer/{Type}/{utilisateur}/{id}, la carte reste affichée, grisée ;
-//  - cœur vide → remet en favori : GET data-ajouter/{Type}/{utilisateur}/{id}.
-// Routes du contrôleur Favoris : elles redirigent vers la page précédente. Une erreur réseau, un statut
-// non 2xx ou une redirection vers la connexion (session expirée) rétablit l'état précédent avec un message.
+//  - cœur plein → retire, la carte reste affichée, grisée ;
+//  - cœur vide → remet en favori.
+// Requête : window.lhFavori (app.js, POST + jeton CSRF). Une erreur réseau, un statut non 2xx ou une
+// redirection vers la connexion (session expirée) rétablit l'état précédent avec un message.
 // Les cartes retirées disparaissent au prochain chargement de la page.
 // Avec data-demonstration (exemples de la maquette), rien n'est envoyé au serveur.
 
@@ -51,12 +51,6 @@ if (section) {
         coeur.setAttribute('aria-label', favori ? `Retirer ${nom} des favoris` : `Remettre ${nom} en favori`);
     }
 
-    async function envoyer(base, carte) {
-        const url = `${base}/${typesRoute[carte.dataset.type]}/${section.dataset.utilisateur}/${carte.dataset.id}`;
-        const reponse = await fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
-        if (!reponse.ok || /\/connexion/.test(new URL(reponse.url).pathname)) throw new Error(String(reponse.status));
-    }
-
     section.addEventListener('change', (evenement) => {
         if (evenement.target.name === 'type-favori') rafraichir();
     });
@@ -75,7 +69,7 @@ if (section) {
 
         coeur.disabled = true;
         try {
-            await envoyer(etaitFavori ? section.dataset.retirer : section.dataset.ajouter, carte);
+            await window.lhFavori(!etaitFavori, `${typesRoute[carte.dataset.type]}/${carte.dataset.id}`);
         } catch {
             appliquerEtat(carte, etaitFavori);
             rafraichir();

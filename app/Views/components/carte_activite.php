@@ -13,7 +13,13 @@
  * @var float|null  $rating     Note sur 5
  * @var string      $href       Lien « Voir plus »
  * @var bool        $favorite   Déjà en favori
+ * @var string|null $favoriType Type pour les routes favoris ('Activite', 'Evenement', 'BonPlan') ;
+ * @var int|null    $favoriId   avec $favoriId, le cœur enregistre le favori (sinon, simple bascule visuelle)
  */
+$attrsCoeur = ['aria-pressed' => ! empty($favorite) ? 'true' : 'false', 'data-lh-favorite' => true];
+if (! empty($favoriType) && ! empty($favoriId)) {
+    $attrsCoeur['data-favori'] = $favoriType . '/' . (int) $favoriId;
+}
 ?>
 <article class="lh-card">
     <div class="lh-card-visual">
@@ -27,7 +33,7 @@
             'variant'  => 'small',
             'class'    => 'lh-card-fav',
             'href'     => null, // sinon le $href de la carte est hérité et le cœur devient un lien
-            'attrs'    => ['aria-pressed' => ! empty($favorite) ? 'true' : 'false', 'data-lh-favorite' => true],
+            'attrs'    => $attrsCoeur,
         ]) ?>
     </div>
     <div class="lh-card-body">

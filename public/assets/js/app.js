@@ -1,13 +1,51 @@
 // Scripts communs du site LeHavre & Moi
 
-// Bouton favori des cartes activité : bascule l'état visuel (à brancher sur une route AJAX plus tard).
-document.addEventListener('click', (event) => {
-    const button = event.target.closest('[data-lh-favorite]');
-    if (!button) return;
+// Ajoute (ajout = true) ou retire un favori : POST compte/favoris/{ajouter|retirer}/Type/id avec le jeton CSRF
+// de <meta name="csrf">, mis à jour à chaque réponse (le serveur le régénère). Rejette en cas d'échec,
+// y compris une redirection vers la connexion (session expirée). Utilisé aussi par favoris.js.
+window.lhFavori = async (ajout, favori) => {
+    const jeton = document.querySelector('meta[name="csrf"]');
+    const reponse = await fetch(`${document.body.dataset.favoris}/${ajout ? 'ajouter' : 'retirer'}/${favori}`, {
+        method: 'POST',
+        headers: { 'X-Requested-With': 'XMLHttpRequest', Accept: 'application/json', 'X-CSRF-TOKEN': jeton.content },
+    });
+    const donnees = await reponse.json().catch(() => ({}));
+    if (donnees.csrf) jeton.content = donnees.csrf;
+    if (!reponse.ok || /\/connexion/.test(new URL(reponse.url).pathname)) {
+        throw new Error(donnees.message || String(reponse.status));
+    }
+};
 
-    const pressed = button.getAttribute('aria-pressed') === 'true';
-    button.setAttribute('aria-pressed', String(!pressed));
-    button.setAttribute('aria-label', pressed ? 'Ajouter aux favoris' : 'Retirer des favoris');
+// Bouton favori des cartes activité. Avec data-favori="Type/id", l'ajout ou le retrait est enregistré :
+// le cœur change tout de suite et revient en arrière en cas d'erreur. Visiteur non connecté : renvoi vers
+// la connexion. Sans data-favori : bascule visuelle seule.
+document.addEventListener('click', async (event) => {
+    const button = event.target.closest('[data-lh-favorite]');
+    if (!button || button.disabled) return;
+
+    const { favori } = button.dataset;
+    const corps = document.body.dataset;
+    if (favori && !('connecte' in corps)) {
+        window.location.href = `${corps.connexion}?retour=${encodeURIComponent(window.location.pathname.replace(/^.*index\.php/, '') + window.location.search)}`;
+        return;
+    }
+
+    const appliquer = (actif) => {
+        button.setAttribute('aria-pressed', String(actif));
+        button.setAttribute('aria-label', actif ? 'Retirer des favoris' : 'Ajouter aux favoris');
+    };
+    const etaitFavori = button.getAttribute('aria-pressed') === 'true';
+    appliquer(!etaitFavori);
+    if (!favori) return;
+
+    button.disabled = true;
+    try {
+        await window.lhFavori(!etaitFavori, favori);
+    } catch {
+        appliquer(etaitFavori);
+    } finally {
+        button.disabled = false;
+    }
 });
 
 // Chaque fourchette possède ses propres champs et ses propres limites.

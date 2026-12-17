@@ -14,6 +14,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf" data-nom="<?= csrf_token() ?>" content="<?= csrf_hash() ?>">
     <title><?= esc(isset($title) ? $title . ' - LeHavre & Moi' : 'LeHavre & Moi') ?></title>
     <link rel="icon" type="image/svg+xml" href="<?= base_url('assets/img/logo/phare-fonce.svg?v=2') ?>">
 
@@ -26,7 +27,7 @@
     <link rel="stylesheet" href="<?= base_url('assets/css/app.css') ?>">
     <?= $this->renderSection('styles') ?>
 </head>
-<body class="d-flex flex-column min-vh-100">
+<body class="d-flex flex-column min-vh-100" data-favoris="<?= site_url('compte/favoris') ?>" data-connexion="<?= site_url('connexion') ?>"<?= session('connecte') === true ? ' data-connecte' : '' ?>>
     <a class="visually-hidden-focusable position-absolute top-0 start-0 m-2 btn btn-primary btn-sm" href="#contenu">Aller au contenu</a>
 
     <?= $this->include('partials/navbar') ?>

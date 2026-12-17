@@ -4,26 +4,35 @@ namespace App\Controllers;
 use App\Models\FavoriActiviteModele;
 use App\Models\FavoriBonPlanModele;
 use App\Models\FavoriEvenementModele;
+use CodeIgniter\HTTP\ResponseInterface;
+use CodeIgniter\Security\Exceptions\SecurityException;
 
+/**
+ * Ajout et retrait d'un favori pour l'utilisateur connecté (POST + jeton CSRF).
+ * En AJAX : réponse JSON avec le nouveau jeton CSRF ({ok, csrf} ou {message, csrf}) ; sinon retour à la page précédente.
+ */
 class Favoris extends BaseController
 {
     /**
-     * Retourne le modèle et la colonne correspondant au type de favori.
+     * Retourne le modèle, la colonne et la table de l'élément correspondant au type de favori.
      */
     private function getModele($type)
     {
         $modeles = [
             'Activite' => [
                 'modele' => new FavoriActiviteModele(),
-                'colonne' => 'id_activite'
+                'colonne' => 'id_activite',
+                'table' => 'activite',
             ],
             'BonPlan' => [
                 'modele' => new FavoriBonPlanModele(),
-                'colonne' => 'id_bon_plan'
+                'colonne' => 'id_bon_plan',
+                'table' => 'bon_plan',
             ],
             'Evenement' => [
                 'modele' => new FavoriEvenementModele(),
-                'colonne' => 'id_evenement'
+                'colonne' => 'id_evenement',
+                'table' => 'evenement',
             ]
         ];
 
@@ -33,56 +42,76 @@ class Favoris extends BaseController
     /**
      * Ajouter un favori.
      */
-    public function ajouter($type, $idUtilisateur, $idFavori)
+    public function ajouter($type, $idFavori)
     {
-        $config = $this->getModele($type);
-
-        if ($config === null) {
-            return redirect()->back()
-                ->with('error', 'Type de favori invalide.');
-        }
-
-        $modele = $config['modele'];
-        $colonne = $config['colonne'];
-
-        // Vérifier si le favori existe déjà
-        $existant = $modele
-            ->where('id_utilisateur', $idUtilisateur)
-            ->where($colonne, $idFavori)
-            ->first();
-
-        // Ajouter uniquement s'il n'existe pas
-        if (!$existant) {
-            $modele->insert([
-                'id_utilisateur' => $idUtilisateur,
-                $colonne => $idFavori
-            ]);
-        }
-
-        return redirect()->back();
+        return $this->traiter($type, (int) $idFavori, true);
     }
 
     /**
      * Retirer un favori.
      */
-    public function retirer($type, $idUtilisateur, $idFavori)
+    public function retirer($type, $idFavori)
     {
-        $config = $this->getModele($type);
+        return $this->traiter($type, (int) $idFavori, false);
+    }
 
-        if ($config === null) {
-            return redirect()->back()
-                ->with('error', 'Type de favori invalide.');
+    private function traiter(string $type, int $idFavori, bool $ajout)
+    {
+        // Le filtre CSRF global n'est pas activé : vérification ici (le jeton est régénéré à chaque appel)
+        try {
+            service('security')->verify($this->request);
+        } catch (SecurityException) {
+            return $this->repondre(403, 'Session expirée, recharge la page.');
         }
 
+        $config = $this->getModele($type);
+        if ($config === null) {
+            return $this->repondre(400, 'Type de favori invalide.');
+        }
+
+        $idUtilisateur = (int) session('user_id'); // jamais pris dans l'URL
         $modele = $config['modele'];
         $colonne = $config['colonne'];
 
-        // Supprimer le favori correspondant
-        $modele
-            ->where('id_utilisateur', $idUtilisateur)
-            ->where($colonne, $idFavori)
-            ->delete();
+        if ($ajout) {
+            // L'élément doit exister (sinon erreur de clé étrangère)
+            $existe = $modele->db->table($config['table'])->where($colonne, $idFavori)->countAllResults() > 0;
+            if (! $existe) {
+                return $this->repondre(404, 'Élément introuvable.');
+            }
 
-        return redirect()->back();
+            // Ajouter uniquement s'il n'existe pas déjà
+            $existant = $modele
+                ->where('id_utilisateur', $idUtilisateur)
+                ->where($colonne, $idFavori)
+                ->first();
+
+            if (! $existant) {
+                $modele->insert([
+                    'id_utilisateur' => $idUtilisateur,
+                    $colonne => $idFavori
+                ]);
+            }
+        } else {
+            $modele
+                ->where('id_utilisateur', $idUtilisateur)
+                ->where($colonne, $idFavori)
+                ->delete();
+        }
+
+        return $this->repondre(200);
+    }
+
+    private function repondre(int $statut, ?string $erreur = null)
+    {
+        if ($this->request->isAJAX()) {
+            $corps = $erreur === null ? ['ok' => true] : ['message' => $erreur];
+
+            return $this->response->setStatusCode($statut)->setJSON($corps + ['csrf' => csrf_hash()]);
+        }
+
+        $redirection = redirect()->back();
+
+        return $erreur === null ? $redirection : $redirection->with('error', $erreur);
     }
 }

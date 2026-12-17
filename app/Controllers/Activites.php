@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Models\ActiviteModele;
+use App\Models\FavoriActiviteModele;
 use App\Services\CatalogueService;
 
 /**
@@ -17,7 +18,14 @@ class Activites extends BaseController
         $ids = array_map('intval', array_column($this->recupererCatalogue($parametres), 'id_activite'));
         $catalogue = (new ActiviteModele())->pourCatalogue($ids);
 
+        // Activités déjà en favori de l'utilisateur connecté (cœur plein sur les cartes)
+        $idsFavoris = session('connecte') === true
+            ? array_map('intval', array_column((new FavoriActiviteModele())->select('id_activite')
+                ->where('id_utilisateur', (int) session('user_id'))->findAll(), 'id_activite'))
+            : [];
+
         return $this->page('activites/index', 'Activités', 'activites', [
+            'idsFavoris' => $idsFavoris,
             'catalogue' => $catalogue,
             'filtres' => $parametres,
         ]);

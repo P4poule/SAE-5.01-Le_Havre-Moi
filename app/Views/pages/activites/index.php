@@ -8,6 +8,8 @@
 <?= $this->section('content') ?>
 <?php
 // $catalogue : activités validées fournies par le contrôleur (ActiviteModele::pourCatalogue)
+// $idsFavoris : activités en favori de l'utilisateur connecté (vide sinon)
+$idsFavoris ??= [];
 $groupes = [
     'categorie' => ['titre' => 'Catégorie', 'options' => [
         'culture' => 'Culture', 'nature' => 'Nature', 'sport' => 'Sport',
@@ -64,6 +66,9 @@ $groupes = [
                                 'free' => $activite['tarif'] === 'Gratuit',
                                 'rating' => $activite['note'],
                                 'href' => site_url('activites/' . $activite['id_activite']),
+                                'favorite' => in_array((int) $activite['id_activite'], $idsFavoris, true),
+                                'favoriType' => 'Activite',
+                                'favoriId' => (int) $activite['id_activite'],
                             ]) ?>
                         </li>
                     <?php endforeach ?>
