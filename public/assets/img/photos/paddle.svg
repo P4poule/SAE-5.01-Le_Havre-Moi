@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 150" preserveAspectRatio="none">
+    <linearGradient id="ciel" x2="0" y2="1"><stop stop-color="#ace2ed"/><stop offset="1" stop-color="#5fb3cb"/></linearGradient>
+    <path fill="url(#ciel)" d="M0 0h320v150H0z"/>
+    <circle cx="235" cy="55" r="20" fill="#ffda67"/><path fill="#298cae" d="M0 78h320v72H0z"/><path fill="#72cad4" d="M0 118q80-20 160 0t160 0v32H0z"/><path fill="#fff" d="M50 104h186q-4 12-36 12H76q-20 0-26-12"/><path stroke="#124f68" stroke-width="5" d="m190 42-49 74"/><path fill="#ffd54f" d="m150 96 10 7-16 25-16-11z"/>
+</svg>

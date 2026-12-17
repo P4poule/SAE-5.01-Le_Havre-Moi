@@ -20,6 +20,8 @@
             $pmr = in_array($activite['acces_pmr'] ?? null, [true, 1, '1', 't', 'true'], true);
             ?>
             <li class="lh-panel p-3 mb-2"
+                data-latitude="<?= esc((string) ($activite['latitude'] ?? ''), 'attr') ?>"
+                data-longitude="<?= esc((string) ($activite['longitude'] ?? ''), 'attr') ?>"
                 data-adresse="<?= esc($activite['adresse'] ?? '', 'attr') ?>"
                 data-prix="<?= esc((string) $prix, 'attr') ?>"
                 data-categories="<?= esc(implode('|', $activite['categories']), 'attr') ?>"

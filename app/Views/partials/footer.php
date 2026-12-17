@@ -23,7 +23,6 @@
                     <li><a href="<?= site_url('a-propos') ?>">À propos</a></li>
                     <li><a href="<?= site_url('mentions-legales') ?>">Mentions légales</a></li>
                     <li><a href="<?= site_url('accessibilite') ?>">Accessibilité</a></li>
-                    <li><a class="lh-footer-admin" href="<?= site_url('admin/connexion') ?>">Espace administrateur</a></li>
                 </ul>
             </nav>
 

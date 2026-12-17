@@ -277,6 +277,22 @@ h1, h2, h3, .h1, .h2, .h3 { line-height: 1.2; margin-bottom: 0; }
     border-color: var(--lh-sky);
     box-shadow: 0 0 0 .2rem rgba(95, 179, 203, .25);
 }
+/* Champ avec texte fixe à droite, ex. domaine de l'adresse universitaire (formulaire/champ, option suffix) */
+.lh-input-suffix .input-group-text {
+    padding-inline: 14px;
+    border: 1.5px solid var(--lh-border);
+    border-radius: var(--lh-radius-sm);
+    background: var(--lh-blue-soft);
+    color: var(--lh-blue);
+    font-size: 15px;
+    font-weight: 600;
+}
+.lh-input-suffix .form-control { min-width: 0; }
+@media (max-width: 575.98px) {
+    .lh-input-suffix .form-control,
+    .lh-input-suffix .input-group-text { font-size: 14px; }
+    .lh-input-suffix .input-group-text { padding-inline: 10px; }
+}
 /* Champ mot de passe avec bouton œil (formulaire/champ) */
 .lh-password { position: relative; }
 .lh-password .form-control { padding-right: 48px; }
@@ -312,6 +328,78 @@ h1, h2, h3, .h1, .h2, .h3 { line-height: 1.2; margin-bottom: 0; }
 .form-check { display: flex; align-items: center; gap: 8px; padding-left: 0; }
 .form-check .form-check-input { float: none; margin-left: 0; }
 .form-check-label { font-size: 14px; color: var(--lh-ink); }
+
+/* Fourchette de prix */
+.lh-fourchette-prix .mb-3 {
+    flex: 1;
+    min-width: 0;
+    margin-bottom: 0 !important;
+}
+
+.lh-fourchette-prix .form-control { padding: .4rem .5rem; }
+
+/* Les poignées restent côte à côte quand les deux prix sont égaux. */
+.lh-echelle-prix {
+    --poignee: 20px;
+    position: relative;
+    height: 36px;
+    margin-top: .25rem;
+}
+
+.lh-echelle-prix::before,
+.lh-echelle-prix::after {
+    content: "";
+    position: absolute;
+    top: 16px;
+    height: 4px;
+    border-radius: 2px;
+}
+
+.lh-echelle-prix::before {
+    inset-inline: 10px;
+    background: var(--lh-border);
+}
+
+.lh-echelle-prix::after {
+    left: calc(10px + (100% - 40px) * var(--debut));
+    right: calc(10px + (100% - 40px) * (1 - var(--fin)));
+    background: var(--lh-blue);
+}
+
+.lh-echelle-prix input {
+    position: absolute;
+    z-index: 1;
+    width: calc(100% - var(--poignee));
+    height: 100%;
+    margin: 0;
+    appearance: none;
+    background: transparent;
+    pointer-events: none;
+}
+
+.lh-echelle-prix input:last-child { right: 0; }
+
+.lh-echelle-prix input::-webkit-slider-thumb {
+    appearance: none;
+    width: var(--poignee);
+    height: var(--poignee);
+    border: 3px solid var(--lh-blue);
+    border-radius: 50%;
+    background: white;
+    pointer-events: auto;
+    cursor: grab;
+}
+
+.lh-echelle-prix input::-moz-range-thumb {
+    box-sizing: border-box;
+    width: var(--poignee);
+    height: var(--poignee);
+    border: 3px solid var(--lh-blue);
+    border-radius: 50%;
+    background: white;
+    pointer-events: auto;
+    cursor: grab;
+}
 
 /* Barre de recherche */
 .lh-search {
@@ -425,7 +513,6 @@ h1, h2, h3, .h1, .h2, .h3 { line-height: 1.2; margin-bottom: 0; }
 .lh-footer-links { line-height: normal; list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }
 .lh-footer-links a { font-size: 14px; color: var(--lh-footer-text); text-decoration: none; }
 .lh-footer-links a:hover { color: #fff; text-decoration: underline; }
-.lh-footer-links a.lh-footer-admin { font-size: 13px; font-weight: 600; color: #fff; }
 .lh-footer-social { display: flex; gap: 10px; margin-bottom: 12px; }
 .lh-footer .lh-script { font-size: 26px; color: var(--lh-turquoise); }
 .lh-footer-bottom {
@@ -554,6 +641,22 @@ h1, h2, h3, .h1, .h2, .h3 { line-height: 1.2; margin-bottom: 0; }
     background: var(--lh-blue-soft);
     color: var(--lh-blue);
     font-size: 14px;
+}
+
+/* Confirmation affichée après l'inscription */
+.lh-auth-succes { text-align: center; }
+.lh-auth-succes:focus { outline: 0; }
+.lh-auth-succes-icone {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    margin-bottom: 16px;
+    border-radius: 50%;
+    background: var(--lh-turquoise);
+    color: var(--lh-green-ink);
+    font-size: 28px;
 }
 
 @media (max-width: 575.98px) {
