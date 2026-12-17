@@ -1,9 +1,10 @@
 // Mon espace – Mes favoris : filtre par type, retrait et remise en favori.
 //
 // Le cœur bascule l'état de la carte sans la faire disparaître (un clic par erreur se rattrape) :
-//  - cœur plein → retire : POST data-retirer (type, id, jeton CSRF), la carte reste affichée, grisée ;
-//  - cœur vide → remet en favori : POST data-ajouter.
-// Réponse attendue : 2xx. Toute erreur rétablit l'état précédent et affiche un message.
+//  - cœur plein → retire : GET data-retirer/{Type}/{utilisateur}/{id}, la carte reste affichée, grisée ;
+//  - cœur vide → remet en favori : GET data-ajouter/{Type}/{utilisateur}/{id}.
+// Routes du contrôleur Favoris : elles redirigent vers la page précédente. Une erreur réseau, un statut
+// non 2xx ou une redirection vers la connexion (session expirée) rétablit l'état précédent avec un message.
 // Les cartes retirées disparaissent au prochain chargement de la page.
 // Avec data-demonstration (exemples de la maquette), rien n'est envoyé au serveur.
 
@@ -14,7 +15,7 @@ if (section) {
     const total = document.getElementById('favoris-total');
     const erreur = document.getElementById('favoris-erreur');
     const libelles = { activite: 'Activités', evenement: 'Événements', bon_plan: 'Bons plans' };
-    const csrf = document.querySelector('input[name^="csrf"]');
+    const typesRoute = { activite: 'Activite', evenement: 'Evenement', bon_plan: 'BonPlan' };
 
     const typeChoisi = () => section.querySelector('input[name="type-favori"]:checked').value;
     const cartes = () => [...grille.querySelectorAll('.lh-favori')];
@@ -50,18 +51,10 @@ if (section) {
         coeur.setAttribute('aria-label', favori ? `Retirer ${nom} des favoris` : `Remettre ${nom} en favori`);
     }
 
-    async function envoyer(url, carte) {
-        const donnees = new FormData();
-        donnees.append('type', carte.dataset.type);
-        donnees.append('id', carte.dataset.id);
-        if (csrf) donnees.append(csrf.name, csrf.value);
-
-        const reponse = await fetch(url, {
-            method: 'POST',
-            body: donnees,
-            headers: { 'X-Requested-With': 'XMLHttpRequest', Accept: 'application/json' },
-        });
-        if (!reponse.ok) throw new Error(String(reponse.status));
+    async function envoyer(base, carte) {
+        const url = `${base}/${typesRoute[carte.dataset.type]}/${section.dataset.utilisateur}/${carte.dataset.id}`;
+        const reponse = await fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+        if (!reponse.ok || /\/connexion/.test(new URL(reponse.url).pathname)) throw new Error(String(reponse.status));
     }
 
     section.addEventListener('change', (evenement) => {

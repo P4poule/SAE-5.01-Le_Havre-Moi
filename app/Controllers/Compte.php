@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Models\UtilisateurModele;
+use App\Services\FavorisService;
 use CodeIgniter\HTTP\RedirectResponse;
 
 /**
@@ -24,7 +25,9 @@ class Compte extends BaseController
 
     public function favoris(): string
     {
-        return $this->page('compte/favoris', 'Mes favoris');
+        $favoris = (new FavorisService())->pourUtilisateur((int) session('user_id'));
+
+        return $this->page('compte/favoris', 'Mes favoris', null, ['favoris' => $favoris]);
     }
 
     public function propositions(): string

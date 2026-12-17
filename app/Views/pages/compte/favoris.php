@@ -4,8 +4,8 @@
  *
  * Front-end seulement pour l'instant (voir docs/backend-favoris.md) :
  * - sans $favoris fourni par le contrôleur, la page affiche des exemples tirés de la maquette ;
- * - le cœur retire (POST compte/favoris/retirer) ou remet en favori (POST compte/favoris/ajouter) ; la carte reste
- *   affichée (grisée) pour rattraper un clic par erreur. En mode exemple, rien n'est envoyé.
+ * - le cœur retire ou remet en favori via les routes existantes compte/favoris/{retirer|ajouter}/{Type}/{utilisateur}/{id}
+ *   (contrôleur Favoris) ; la carte reste affichée (grisée) pour rattraper un clic par erreur. En mode exemple, rien n'est envoyé.
  *
  * @var list<array>|null $favoris Paramètres du composant carte_favori
  */
@@ -49,7 +49,7 @@ $total  = count($favoris);
             <?= view('partials/compte_menu', ['compteActif' => 'favoris'], ['saveData' => false]) ?>
 
             <section class="col-lg-9" id="favoris" aria-labelledby="t-favoris"
-                     data-retirer="<?= site_url('compte/favoris/retirer') ?>" data-ajouter="<?= site_url('compte/favoris/ajouter') ?>"<?= $demonstration ? ' data-demonstration' : '' ?>>
+                     data-retirer="<?= site_url('compte/favoris/retirer') ?>" data-ajouter="<?= site_url('compte/favoris/ajouter') ?>" data-utilisateur="<?= (int) session('user_id') ?>"<?= $demonstration ? ' data-demonstration' : '' ?>>
                 <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
                     <h2 id="t-favoris" class="h3 fw-bold mb-0">Mes favoris</h2>
                     <p class="small text-muted-lh mb-0" role="status" id="favoris-total"><?= $total ?> élément<?= $total > 1 ? 's' : '' ?> enregistré<?= $total > 1 ? 's' : '' ?></p>
