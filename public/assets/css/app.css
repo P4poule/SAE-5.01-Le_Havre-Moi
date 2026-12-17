@@ -499,6 +499,46 @@ h1, h2, h3, .h1, .h2, .h3 { line-height: 1.2; margin-bottom: 0; }
     .lh-navbar .nav-link.active { box-shadow: inset 3px 0 0 var(--lh-blue); padding-left: 12px; }
 }
 
+/* Variante administration : fond bleu Havre, accents jaune soleil */
+.lh-navbar-admin {
+    background: var(--lh-blue);
+    border-bottom: 3px solid var(--lh-sun);
+}
+.lh-navbar-admin .navbar-brand { display: inline-flex; align-items: center; gap: 12px; }
+.lh-navbar-admin-tag { /* indicateur de la vue admin, à côté du logo */
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--lh-sun);
+    color: var(--lh-ink);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+    line-height: normal;
+}
+.lh-navbar-admin .navbar-toggler { border-color: rgba(255, 255, 255, .35); }
+.lh-navbar-admin .nav-link { color: var(--lh-footer-muted); }
+.lh-navbar-admin .nav-link:hover,
+.lh-navbar-admin .nav-link.active { color: #fff; }
+.lh-navbar-admin .btn-sun img { filter: brightness(0); opacity: .85; } /* icône blanche → encre */
+.lh-navbar-admin .nav-link { white-space: nowrap; }
+/* Six onglets aux libellés longs : la barre se replie en menu burger sous 1400px (navbar-expand-xxl) */
+@media (min-width: 1400px) {
+    .lh-navbar-admin .lh-container { gap: 0 32px; }
+    .lh-navbar-admin .navbar-nav { gap: 24px; }
+    .lh-navbar-admin .nav-link.active { border-bottom-color: var(--lh-sun); }
+}
+@media (min-width: 1400px) and (max-width: 1499.98px) {
+    .lh-navbar-admin .navbar-nav { gap: 18px; }
+}
+@media (max-width: 1399.98px) {
+    .lh-navbar-admin .lh-container { height: auto; min-height: 72px; flex-wrap: wrap; justify-content: space-between; }
+    .lh-navbar-admin .navbar-collapse { align-self: auto; padding-bottom: 16px; }
+    .lh-navbar-admin .navbar-nav { height: auto; gap: 0; padding: 8px 0 16px; }
+    .lh-navbar-admin .nav-link { height: auto; padding: 8px 0; border: 0; }
+    .lh-navbar-admin .nav-link.active { box-shadow: inset 3px 0 0 var(--lh-sun); padding-left: 12px; }
+}
+
 /* --------------------------------------------------------------------------
    8. Pied de page
    -------------------------------------------------------------------------- */
@@ -521,6 +561,12 @@ h1, h2, h3, .h1, .h2, .h3 { line-height: 1.2; margin-bottom: 0; }
     font-size: 13px;
     color: var(--lh-footer-copy);
 }
+
+/* Variante administration : une seule ligne */
+.lh-footer-admin { padding: 16px 0; border-top: 3px solid var(--lh-sun); font-size: 13px; color: var(--lh-footer-copy); }
+.lh-footer-admin .lh-container { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; }
+.lh-footer-admin a { display: inline-flex; align-items: center; gap: 6px; color: var(--lh-footer-text); text-decoration: none; }
+.lh-footer-admin a:hover { color: #fff; text-decoration: underline; }
 
 /* --------------------------------------------------------------------------
    9. En-tête de section

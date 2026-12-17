@@ -3,8 +3,8 @@
 namespace App\Controllers;
 
 /**
- * Espace d'administration.
- * Chaque onglet correspond à une méthode ; $adminTab indique l'onglet actif (partials/admin_onglets).
+ * Espace admin.
+ * Chaque onglet correspond à une méthode ; $adminTab indique l'onglet actif (partials/navbar, variante admin).
  */
 class Admin extends BaseController
 {
