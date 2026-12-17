@@ -7,7 +7,7 @@
 
 <?= $this->section('content') ?>
 <?php
-$catalogue = require __DIR__ . '/demo.php';
+// $catalogue : activités validées fournies par le contrôleur (ActiviteModele::pourCatalogue)
 $groupes = [
     'categorie' => ['titre' => 'Catégorie', 'options' => [
         'culture' => 'Culture', 'nature' => 'Nature', 'sport' => 'Sport',
@@ -48,22 +48,22 @@ $groupes = [
                     </select>
                 </div>
                 <ul class="activites-grille list-unstyled mb-0">
-                    <?php foreach ($catalogue as $numero => $activite): ?>
+                    <?php foreach ($catalogue as $activite): ?>
                         <li data-prix="<?= esc((string) $activite['prix'], 'attr') ?>"
                             data-note="<?= esc((string) $activite['note'], 'attr') ?>"
                             data-categories="<?= esc(implode('|', $activite['categories']), 'attr') ?>"
                             data-transport="<?= esc($activite['acces_transport'] ?? '', 'attr') ?>"
-                            data-pmr="<?= (int) ($activite['acces_pmr'] ?? false) ?>">
+                            data-pmr="<?= (int) in_array($activite['acces_pmr'] ?? null, [true, 1, '1', 't', 'true'], true) ?>">
                             <?= component('carte_activite', [
                                 'title' => $activite['nom'],
-                                'category' => $activite['categories'][0],
+                                'category' => $activite['categories'][0] ?? null,
                                 'image' => $activite['image'],
                                 'address' => $activite['adresse'],
                                 'hours' => $activite['text_horaire'],
                                 'price' => $activite['tarif'],
-                                'free' => $activite['prix'] == 0,
+                                'free' => $activite['tarif'] === 'Gratuit',
                                 'rating' => $activite['note'],
-                                'href' => site_url('activites/' . $numero),
+                                'href' => site_url('activites/' . $activite['id_activite']),
                             ]) ?>
                         </li>
                     <?php endforeach ?>

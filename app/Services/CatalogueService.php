@@ -39,8 +39,10 @@ class CatalogueService
                 );
             }
 
+            // whereIn(..., false) n'échapperait pas non plus les valeurs : on les échappe à la main
+            $valeurs = implode(', ', array_map([$modele->db, 'escape'], $categories));
             $constructeur
-                ->whereIn('LOWER(' . $configuration['champ_categorie'] . ')', $categories, false)
+                ->where('LOWER(' . $configuration['champ_categorie'] . ') IN (' . $valeurs . ')', null, false)
                 ->distinct();
         }
 

@@ -13,7 +13,9 @@ class Activites extends BaseController
     public function index(): string
     {
         $parametres = (array) $this->request->getGet();
-        $catalogue = $this->recupererCatalogue($parametres);
+        // Filtrage (mot-clé, catégorie, prix) par le service, puis lieu, catégories et note par le modèle
+        $ids = array_map('intval', array_column($this->recupererCatalogue($parametres), 'id_activite'));
+        $catalogue = (new ActiviteModele())->pourCatalogue($ids);
 
         return $this->page('activites/index', 'Activités', 'activites', [
             'catalogue' => $catalogue,
@@ -44,6 +46,11 @@ class Activites extends BaseController
 
     public function show(int $id): string
     {
-        return $this->page('activites/show', 'Activité', 'activites', ['id' => $id]);
+        $activite = (new ActiviteModele())->fiche($id);
+        if ($activite === null) {
+            throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound('Activité introuvable.');
+        }
+
+        return $this->page('activites/show', $activite['nom'], 'activites', ['activite' => $activite]);
     }
 }
