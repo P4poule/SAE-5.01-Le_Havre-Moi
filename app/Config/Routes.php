@@ -54,12 +54,15 @@ $routes->get('forum', 'Communaute::forum');
 // Administrateur
 // ---------------------------------------------------------------------------
 $routes->get('admin/connexion', 'Admin::connexion');
-$routes->get('admin', 'Admin::tableauDeBord');
-$routes->get('admin/propositions', 'Admin::propositions');
-$routes->get('admin/contenus', 'Admin::contenus');
-$routes->get('admin/moderation', 'Admin::moderation');
-$routes->get('admin/utilisateurs', 'Admin::utilisateurs');
-$routes->get('admin/messages', 'Admin::messages');
+// Filtre « admin » : réservé aux comptes administrateur (connexion requise, sinon retour à l'accueil)
+$routes->group('admin', ['filter' => 'admin'], static function ($routes) {
+    $routes->get('/', 'Admin::tableauDeBord');
+    $routes->get('propositions', 'Admin::propositions');
+    $routes->get('contenus', 'Admin::contenus');
+    $routes->get('moderation', 'Admin::moderation');
+    $routes->get('utilisateurs', 'Admin::utilisateurs');
+    $routes->get('messages', 'Admin::messages');
+});
 
 
 // ---------------------------------------------------------------------------
