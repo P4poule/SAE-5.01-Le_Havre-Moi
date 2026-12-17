@@ -319,6 +319,92 @@ final class AuthentificationTest extends CIUnitTestCase
         ]);
     }
 
+    // Vérifie qu'une demande connue crée une empreinte et envoie le lien.
+    public function testMotDePasseOublieCompteConnu(): void
+    {
+        $courriel = $this->createMock(Email::class);
+        $courriel->expects($this->once())
+            ->method('setMessage')
+            ->with($this->stringContains('reinitialiser-mot-de-passe/'));
+        $courriel->expects($this->once())->method('send')->willReturn(true);
+        Services::injectMock('email', $courriel);
+
+        $reponse = $this->post('/auth/motdepasseoublie', [
+            'email' => 'admin@lehavreetmoi.fr',
+        ]);
+
+        Services::resetSingle('email');
+
+        $reponse->assertStatus(200);
+        $utilisateur = (new UtilisateurModele())->recupererParId(1);
+        $this->assertMatchesRegularExpression('/\A[a-f0-9]{64}\z/', $utilisateur['token_reinitialisation']);
+        $this->assertGreaterThan(time(), strtotime($utilisateur['date_expiration_reinitialisation']));
+    }
+
+    // Vérifie que les règles de mot de passe sont renvoyées sous les champs concernés.
+    public function testReinitialisationRefuseMotDePasseInvalide(): void
+    {
+        $token = bin2hex(random_bytes(32));
+        (new UtilisateurModele())->modifier(1, [
+            'token_reinitialisation' => hash('sha256', $token),
+            'date_expiration_reinitialisation' => date('Y-m-d H:i:s', time() + 3600),
+        ]);
+
+        $reponse = $this->post('/auth/reinitialiser-mot-de-passe', [
+            'token' => $token,
+            'mot_de_passe' => 'abcdefg1',
+            'confirmation' => 'autre',
+        ]);
+
+        $reponse->assertStatus(422);
+        $reponse->assertJSONFragment([
+            'errors' => [
+                'mot_de_passe' => 'Le mot de passe doit contenir au moins 8 caractères, une majuscule et un chiffre.',
+                'confirmation' => 'Les mots de passe ne correspondent pas.',
+            ],
+        ]);
+    }
+
+    // Vérifie qu'un jeton valide remplace le mot de passe et est invalidé.
+    public function testReinitialisationReussit(): void
+    {
+        $token = bin2hex(random_bytes(32));
+        (new UtilisateurModele())->modifier(1, [
+            'token_reinitialisation' => hash('sha256', $token),
+            'date_expiration_reinitialisation' => date('Y-m-d H:i:s', time() + 3600),
+        ]);
+
+        $reponse = $this->post('/auth/reinitialiser-mot-de-passe', [
+            'token' => $token,
+            'mot_de_passe' => 'Nouveau123',
+            'confirmation' => 'Nouveau123',
+        ]);
+
+        $reponse->assertStatus(200);
+        $utilisateur = (new UtilisateurModele())->recupererParId(1);
+        $this->assertTrue(password_verify('Nouveau123', $utilisateur['hash_mdp']));
+        $this->assertNull($utilisateur['token_reinitialisation']);
+        $this->assertNull($utilisateur['date_expiration_reinitialisation']);
+    }
+
+    // Vérifie qu'un jeton expiré est distingué d'un lien invalide.
+    public function testReinitialisationJetonExpire(): void
+    {
+        $token = bin2hex(random_bytes(32));
+        (new UtilisateurModele())->modifier(1, [
+            'token_reinitialisation' => hash('sha256', $token),
+            'date_expiration_reinitialisation' => date('Y-m-d H:i:s', time() - 60),
+        ]);
+
+        $reponse = $this->post('/auth/reinitialiser-mot-de-passe', [
+            'token' => $token,
+            'mot_de_passe' => 'Nouveau123',
+            'confirmation' => 'Nouveau123',
+        ]);
+
+        $reponse->assertStatus(410);
+    }
+
     // Vérifie que la déconnexion supprime la session.
     public function testDeconnexion(): void
     {

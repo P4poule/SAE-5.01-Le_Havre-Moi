@@ -67,4 +67,5 @@ $routes->post('inscription', 'Authentification::traiterInscription');
 $routes->post('auth/inscription', 'Authentification::traiterInscription');
 $routes->get('auth/verifier-adresse/(:segment)', 'Authentification::verifierAdresseEmail/$1');
 $routes->post('auth/motdepasseoublie', 'Authentification::traiterMotDePasseOublie');
+$routes->post('auth/reinitialiser-mot-de-passe', 'Authentification::traiterReinitialisationMotDePasse');
 $routes->post('auth/deconnexion', 'Authentification::traiterDeconnexion');

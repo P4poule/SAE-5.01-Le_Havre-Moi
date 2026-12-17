@@ -327,19 +327,119 @@ class Authentification extends BaseController
         if (! $this->validate(['email' => 'required|valid_email'])) {
             return $this->response
                 ->setStatusCode(422)
-                ->setJSON(['message' => "L'email n'est pas valide."]);
+                ->setJSON([
+                    'message' => "L'email n'est pas valide.",
+                    'errors' => ['email' => "L'adresse e-mail n'est pas valide."],
+                ]);
         }
 
         $email = trim((string) $this->request->getPost('email'));
-        $utilisateurs = (new UtilisateurModele())->recupererSelon(['mail' => $email]);
+        $modele = new UtilisateurModele();
+        $utilisateurs = $modele->recupererSelon(['mail' => $email]);
 
         if ($utilisateurs !== []) {
-            log_message('info', "Demande de réinitialisation pour : {$email}");
+            $utilisateur = $utilisateurs[0];
+            $ancienJeton = $utilisateur['token_reinitialisation'] ?? null;
+            $ancienneExpiration = $utilisateur['date_expiration_reinitialisation'] ?? null;
+            $token = bin2hex(random_bytes(32));
+
+            if (! $modele->modifier((int) $utilisateur['id_utilisateur'], [
+                'token_reinitialisation' => hash('sha256', $token),
+                'date_expiration_reinitialisation' => date('Y-m-d H:i:s', time() + 3600),
+            ])) {
+                log_message('error', "Impossible d'enregistrer le jeton de réinitialisation pour : {$email}");
+            } else {
+                $configuration = config('Email');
+                $courriel = service('email');
+                $lien = site_url('reinitialiser-mot-de-passe/' . $token);
+
+                $courriel->setFrom($configuration->fromEmail ?: 'noreply@lehavre-moi.fr', $configuration->fromName ?: 'Le Havre & Moi');
+                $courriel->setTo($email);
+                $courriel->setSubject('Réinitialisation de ton mot de passe - Le Havre & Moi');
+                $courriel->setMessage(
+                    "Bonjour,\n\n"
+                    . "Pour réinitialiser ton mot de passe, ouvre ce lien :\n"
+                    . "{$lien}\n\n"
+                    . "Ce lien est valable 1 heure. Si tu n'es pas à l'origine de cette demande, ignore ce message."
+                );
+
+                if (! $courriel->send()) {
+                    if (! $modele->modifier((int) $utilisateur['id_utilisateur'], [
+                        'token_reinitialisation' => $ancienJeton,
+                        'date_expiration_reinitialisation' => $ancienneExpiration,
+                    ])) {
+                        log_message('error', "Impossible de restaurer le jeton de réinitialisation pour : {$email}");
+                    }
+                    log_message('error', "Impossible d'envoyer le mail de réinitialisation pour : {$email}");
+                }
+            }
         }
 
         return $this->response->setJSON([
             'message' => 'Si cet email existe, un lien de réinitialisation a été envoyé.',
         ]);
+    }
+
+    // Vérifie le jeton puis remplace le mot de passe et invalide le jeton.
+    public function traiterReinitialisationMotDePasse()
+    {
+        $token = (string) $this->request->getPost('token');
+
+        if (preg_match('/\A[a-f0-9]{64}\z/', $token) !== 1) {
+            return $this->response
+                ->setStatusCode(400)
+                ->setJSON(['message' => 'Ce lien de réinitialisation est invalide.']);
+        }
+
+        $modele = new UtilisateurModele();
+        $utilisateurs = $modele->recupererSelon([
+            'token_reinitialisation' => hash('sha256', $token),
+        ]);
+        $utilisateur = $utilisateurs[0] ?? null;
+
+        if ($utilisateur === null) {
+            return $this->response
+                ->setStatusCode(400)
+                ->setJSON(['message' => 'Ce lien de réinitialisation est invalide.']);
+        }
+
+        $expiration = strtotime((string) $utilisateur['date_expiration_reinitialisation']);
+        if ($expiration === false || $expiration <= time()) {
+            return $this->response
+                ->setStatusCode(410)
+                ->setJSON(['message' => 'Ce lien de réinitialisation a expiré.']);
+        }
+
+        $motDePasse = (string) $this->request->getPost('mot_de_passe');
+        $confirmation = (string) $this->request->getPost('confirmation');
+        $erreurs = [];
+
+        if (mb_strlen($motDePasse) < 8
+            || ! preg_match('/\p{Lu}/u', $motDePasse)
+            || ! preg_match('/\p{N}/u', $motDePasse)) {
+            $erreurs['mot_de_passe'] = 'Le mot de passe doit contenir au moins 8 caractères, une majuscule et un chiffre.';
+        }
+        if ($confirmation !== $motDePasse) {
+            $erreurs['confirmation'] = 'Les mots de passe ne correspondent pas.';
+        }
+
+        if ($erreurs !== []) {
+            return $this->response
+                ->setStatusCode(422)
+                ->setJSON(['errors' => $erreurs]);
+        }
+
+        if (! $modele->modifier((int) $utilisateur['id_utilisateur'], [
+            'hash_mdp' => password_hash($motDePasse, PASSWORD_DEFAULT),
+            'token_reinitialisation' => null,
+            'date_expiration_reinitialisation' => null,
+        ])) {
+            return $this->response
+                ->setStatusCode(500)
+                ->setJSON(['message' => 'Impossible de réinitialiser le mot de passe.']);
+        }
+
+        return $this->response->setJSON(['message' => 'Ton mot de passe a été réinitialisé.']);
     }
 
     // Supprime les données d'authentification de la session courante.

@@ -17,6 +17,8 @@ class UtilisateurModele extends ModeleBase
         'statut',
         'token_verification',
         'date_expiration_token',
+        'token_reinitialisation',
+        'date_expiration_reinitialisation',
         'date_inscription',
     ];
 }
