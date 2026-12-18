@@ -94,11 +94,19 @@ class Activites extends BaseController
 
     public function show(int $id): string
     {
+        $avisModel = new AvisActiviteModele();
         $activite = (new ActiviteModele())->fiche($id);
+        $avis = $avisModel->where('id_activite', $id)->findAll();
+        $moyenne = $avisModele->getNoteMoyenne($id);
+        $nombreAvis = $avisModele->getNombreAvis($id);
+
         if ($activite === null) {
             throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound('Activité introuvable.');
         }
 
-        return $this->page('activites/show', $activite['nom'], 'activites', ['activite' => $activite]);
+        return $this->page('activites/show', $activite['nom'], 'activites', ['activite' => $activite, 
+                                                                            'avis' => $avis, 
+                                                                            'moyenne' => $moyenne, 
+                                                                            'nombreAvis' => $nombreAvis]);
     }
 }
