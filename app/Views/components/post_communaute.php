@@ -9,6 +9,7 @@
  * @var string|null $meta     Ligne sous le nom (ex. 'BUT GEA · il y a 1 h')
  * @var string      $avatar   Couleur de l'avatar : 'blue' (défaut) | 'sun'
  * @var array|null  $badge    [libellé, variante du composant badge] affiché en haut à droite
+ * @var array|null  $headerAction Paramètres du composant bouton affiché en haut à droite, à la place du badge
  * @var array|null  $link     ['label' => 'Bon plan', 'text' => 'lié à « … »'] : contenu auquel le post est rattaché
  * @var string|null $subject  Titre du post (pas « title » : la vue de la page partage déjà $title avec les composants)
  * @var string|null $text
@@ -28,7 +29,9 @@ $pluriel     = static fn (int $n, string $mot): string => $n . ' ' . $mot . ($n 
             <p class="mb-0"><strong><?= esc($author) ?></strong> <?= esc($action) ?></p>
             <?php if (! empty($meta)): ?><p class="lh-post-meta mb-0"><?= esc($meta) ?></p><?php endif ?>
         </div>
-        <?php if (! empty($badge)): ?>
+        <?php if (! empty($headerAction)): ?>
+        <?= component('bouton', $headerAction + ['variant' => 'secondary', 'size' => 'sm', 'href' => null]) ?>
+        <?php elseif (! empty($badge)): ?>
         <?= component('badge', ['label' => $badge[0], 'variant' => $badge[1] ?? 'category', 'class' => 'lh-post-badge']) ?>
         <?php endif ?>
     </header>

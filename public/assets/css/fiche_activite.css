@@ -1,0 +1,97 @@
+/* Fiche d'une activité (pages/activites/show) */
+
+.lh-fiche { padding-block: 24px 80px; }
+
+.lh-fiche-ariane {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    margin: 0 0 16px;
+    padding: 0;
+    list-style: none;
+    font-size: 14px;
+}
+.lh-fiche-ariane a { color: var(--lh-muted); text-decoration: none; }
+.lh-fiche-ariane a:hover { color: var(--lh-blue); text-decoration: underline; }
+.lh-fiche-ariane li + li::before { content: "›"; margin-right: 10px; color: var(--lh-muted); }
+.lh-fiche-ariane [aria-current] { font-weight: 700; }
+
+.lh-fiche-image {
+    display: block;
+    width: 100%;
+    height: clamp(200px, 28vw, 380px);
+    border-radius: var(--lh-radius-lg);
+    background: var(--lh-blue-soft);
+    object-fit: cover;
+}
+
+/* Mobile : titre, infos pratiques puis contenu ; à partir de 992px, les infos passent à droite */
+.lh-fiche-grille {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    margin-top: 28px;
+}
+@media (min-width: 992px) {
+    .lh-fiche-grille { grid-template-columns: minmax(0, 1fr) 380px; grid-template-rows: auto 1fr; }
+    .lh-fiche-infos { grid-column: 2; grid-row: 1 / 3; align-self: start; position: sticky; top: 24px; }
+}
+
+.lh-fiche-entete h1 { margin-block: 12px 10px; overflow-wrap: anywhere; }
+.lh-fiche-note { display: flex; align-items: center; gap: 6px; margin: 0; }
+.lh-fiche-note a { color: var(--lh-muted); text-decoration: none; }
+.lh-fiche-note a:hover { color: var(--lh-blue); text-decoration: underline; }
+
+.lh-fiche-contenu { display: flex; flex-direction: column; gap: 32px; min-width: 0; }
+.lh-fiche-contenu h2 { margin-bottom: 12px; font-size: 21px; }
+.lh-fiche-description { margin: 0; line-height: 1.7; color: var(--lh-note); }
+
+/* Informations pratiques */
+.lh-fiche .lh-fiche-infos { padding: 24px; }
+.lh-fiche-infos dl { display: flex; flex-direction: column; gap: 16px; margin-bottom: 24px; }
+.lh-fiche-info { position: relative; min-height: 40px; padding-left: 54px; font-size: 14px; }
+.lh-fiche-info dt .bi {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--lh-radius-sm);
+    background: var(--lh-blue-soft);
+    color: var(--lh-blue);
+    font-size: 17px;
+}
+.lh-fiche-info dd { margin: 0; color: var(--lh-muted); overflow-wrap: anywhere; }
+
+.lh-fiche-favori img { filter: brightness(0) invert(1); } /* cœur blanc sur le bouton bleu */
+
+/* Avis */
+#avis { scroll-margin-top: 24px; }
+.lh-fiche-avis { display: flex; flex-direction: column; gap: 12px; }
+.lh-fiche-avis .lh-panel { padding: 18px 20px; }
+.lh-fiche-avis .lh-post-text { white-space: pre-line; overflow-wrap: anywhere; }
+
+.lh-fiche .lh-fiche-formulaire { margin-top: 20px; padding: 24px; }
+.lh-fiche-formulaire h3 { margin-bottom: 12px; }
+.lh-fiche-connexion { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+.lh-fiche-connexion h3 { margin-bottom: 4px; }
+
+/* Choix de la note : les étoiles situées après celle choisie (ou survolée) sont estompées */
+.lh-fiche-etoiles { position: relative; width: fit-content; margin-bottom: 14px; }
+.lh-fiche-etoiles label { padding-right: 4px; cursor: pointer; }
+.lh-fiche-etoiles label img { border-radius: 6px; transition: opacity .15s; }
+.lh-fiche-etoiles:not(:has(:checked)):not(:hover) label img,
+.lh-fiche-etoiles:not(:hover) label:has(:checked) ~ label img,
+.lh-fiche-etoiles label:hover ~ label img { opacity: .3; }
+.lh-fiche-etoiles :focus-visible + img { outline: 2px solid var(--lh-sky); outline-offset: 2px; }
+
+/* Avis de l'utilisateur connecté, mis en avant */
+.lh-fiche-mon-avis .lh-panel { border: 2px solid var(--lh-sky); background: var(--lh-blue-soft); }
+.lh-fiche-supprimer:hover img,
+.lh-fiche-supprimer:active img { filter: brightness(0) invert(1); } /* poubelle blanche sur fond rouge */
+/* Mobile : seule la poubelle reste visible (libellé conservé dans aria-label) */
+@media (max-width: 575.98px) {
+    .lh-fiche-supprimer { width: 40px; height: 40px; padding: 0; gap: 0; font-size: 0; }
+}

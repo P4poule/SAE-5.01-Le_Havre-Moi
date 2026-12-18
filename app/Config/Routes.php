@@ -24,6 +24,7 @@ $routes->get('composants', 'Home::composants'); // page de test de la charte gra
 $routes->get('activites', 'Activites::index');
 $routes->get('activites/(:num)', 'Activites::show/$1');
 $routes->post('activites/(:num)/commPost', 'Activites::ajoutCommentaire/$1');
+$routes->post('activites/(:num)/avis/(:num)/supprimer', 'Activites::supprimerCommentaire/$1/$2', ['filter' => 'connecte']);
 $routes->get('evenements', 'Evenements::index');
 $routes->get('evenements/(:num)', 'Evenements::show/$1');
 $routes->post('evenements/(:num)/commPost', 'Evenements::ajoutCommentaire/$1');

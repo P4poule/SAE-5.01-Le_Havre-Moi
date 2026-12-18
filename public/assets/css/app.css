@@ -114,6 +114,12 @@ h1, h2, h3, .h1, .h2, .h3 { line-height: 1.2; margin-bottom: 0; }
     --bs-btn-font-size: 14px;
 }
 
+/* Bouton à deux états (composant bouton, option labelActive) : un seul libellé visible selon aria-pressed */
+.btn-etat,
+.btn-etat-actif { display: inline-flex; align-items: center; gap: 8px; }
+.btn:not([aria-pressed="true"]) > .btn-etat-actif,
+.btn[aria-pressed="true"] > .btn-etat { display: none; }
+
 /* Bouton principal */
 .btn-primary {
     --bs-btn-bg: var(--lh-blue);
