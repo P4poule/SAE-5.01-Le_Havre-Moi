@@ -7,11 +7,14 @@ use JsonException;
 use RuntimeException;
 
 /**
- * Convertit une adresse française en coordonnées via Photon.
+ * Convertit une adresse du Havre ou de ses environs en coordonnées via Photon.
  */
 class GeocodageService
 {
     private const URL_PHOTON = 'https://photon.komoot.io/api/';
+
+    /** Zone de recherche (agglomération du Havre) : longitude min, latitude min, longitude max, latitude max. */
+    private const ZONE = [0.04, 49.45, 0.25, 49.57];
 
     public function __construct(private readonly CURLRequest $client)
     {
@@ -27,6 +30,7 @@ class GeocodageService
                 'q'              => $adresse,
                 'limit'          => 1,
                 'lang'           => 'fr',
+                'bbox'           => implode(',', self::ZONE),
             ],
             'headers' => [
                 'User-Agent' => 'LeHavreMoi/1.0',

@@ -6,7 +6,7 @@ use CodeIgniter\Database\Seeder;
 class LieuSeeder extends Seeder
 {
     /**
-     * Lieux réels du Havre.
+     * Lieux réels du Havre. Coordonnées issues d’OpenStreetMap.
      * L’ordre fixe les id_lieu utilisés par ActiviteSeeder et EvenementSeeder.
      * Les indicateurs d’accessibilité sont indicatifs, non vérifiés auprès des lieux.
      */
@@ -19,6 +19,8 @@ class LieuSeeder extends Seeder
                 'acces_pmr' => true,
                 'acces_handi_visuel' => false,
                 'acces_handi_audio' => false,
+                'latitude' => 49.4960567,
+                'longitude' => 0.0914145,
             ],
             [
                 'adresse' => '2 Boulevard Clemenceau, 76600 Le Havre',
@@ -26,6 +28,8 @@ class LieuSeeder extends Seeder
                 'acces_pmr' => true,
                 'acces_handi_visuel' => true,
                 'acces_handi_audio' => true,
+                'latitude' => 49.4850309,
+                'longitude' => 0.1026443,
             ],
             [
                 'adresse' => '8 Place Oscar Niemeyer, 76600 Le Havre',
@@ -33,6 +37,8 @@ class LieuSeeder extends Seeder
                 'acces_pmr' => true,
                 'acces_handi_visuel' => true,
                 'acces_handi_audio' => true,
+                'latitude' => 49.4903417,
+                'longitude' => 0.1069732,
             ],
             [
                 'adresse' => 'Rue du Fort, 76620 Le Havre',
@@ -40,6 +46,8 @@ class LieuSeeder extends Seeder
                 'acces_pmr' => true,
                 'acces_handi_visuel' => false,
                 'acces_handi_audio' => false,
+                'latitude' => 49.5043926,
+                'longitude' => 0.0938965,
             ],
             [
                 'adresse' => '130 Boulevard François 1er, 76600 Le Havre',
@@ -47,6 +55,8 @@ class LieuSeeder extends Seeder
                 'acces_pmr' => true,
                 'acces_handi_visuel' => false,
                 'acces_handi_audio' => false,
+                'latitude' => 49.4909516,
+                'longitude' => 0.1012294,
             ],
             [
                 'adresse' => 'Quai de la Réunion, 76600 Le Havre',
@@ -54,6 +64,8 @@ class LieuSeeder extends Seeder
                 'acces_pmr' => true,
                 'acces_handi_visuel' => false,
                 'acces_handi_audio' => false,
+                'latitude' => 49.4871637,
+                'longitude' => 0.1271629,
             ],
             [
                 'adresse' => '2 Place Oscar Niemeyer, 76600 Le Havre',
@@ -61,6 +73,8 @@ class LieuSeeder extends Seeder
                 'acces_pmr' => true,
                 'acces_handi_visuel' => true,
                 'acces_handi_audio' => true,
+                'latitude' => 49.4904774,
+                'longitude' => 0.106004,
             ],
             [
                 'adresse' => 'Rue des Drapiers, 76600 Le Havre',
@@ -68,6 +82,8 @@ class LieuSeeder extends Seeder
                 'acces_pmr' => true,
                 'acces_handi_visuel' => false,
                 'acces_handi_audio' => false,
+                'latitude' => 49.4870049,
+                'longitude' => 0.1083543,
             ],
             [
                 'adresse' => '3 Quai de l’Île, 76600 Le Havre',
@@ -75,6 +91,8 @@ class LieuSeeder extends Seeder
                 'acces_pmr' => false,
                 'acces_handi_visuel' => false,
                 'acces_handi_audio' => false,
+                'latitude' => 49.4869259,
+                'longitude' => 0.1127715,
             ],
             [
                 'adresse' => 'Place du Vieux Marché, 76600 Le Havre',
@@ -82,6 +100,8 @@ class LieuSeeder extends Seeder
                 'acces_pmr' => true,
                 'acces_handi_visuel' => false,
                 'acces_handi_audio' => false,
+                'latitude' => 49.4877689,
+                'longitude' => 0.1090786,
             ],
             [
                 'adresse' => '1 Rue Jérôme Bellarmato, 76600 Le Havre',
@@ -89,6 +109,8 @@ class LieuSeeder extends Seeder
                 'acces_pmr' => false,
                 'acces_handi_visuel' => false,
                 'acces_handi_audio' => false,
+                'latitude' => 49.488922,
+                'longitude' => 0.1143595,
             ],
             [
                 'adresse' => 'Place de l’Hôtel de Ville, 76600 Le Havre',
@@ -96,6 +118,8 @@ class LieuSeeder extends Seeder
                 'acces_pmr' => false,
                 'acces_handi_visuel' => false,
                 'acces_handi_audio' => false,
+                'latitude' => 49.492251,
+                'longitude' => 0.1073432,
             ],
             [
                 'adresse' => '70 Quai Frissard, 76600 Le Havre',
@@ -103,6 +127,8 @@ class LieuSeeder extends Seeder
                 'acces_pmr' => true,
                 'acces_handi_visuel' => false,
                 'acces_handi_audio' => false,
+                'latitude' => 49.4902013,
+                'longitude' => 0.1295366,
             ],
             [
                 'adresse' => 'Rue Marceau, 76600 Le Havre',
@@ -110,6 +136,8 @@ class LieuSeeder extends Seeder
                 'acces_pmr' => true,
                 'acces_handi_visuel' => false,
                 'acces_handi_audio' => false,
+                'latitude' => 49.4907742,
+                'longitude' => 0.1323813,
             ],
             [
                 'adresse' => 'Boulevard de Léningrad, 76610 Le Havre',
@@ -117,6 +145,8 @@ class LieuSeeder extends Seeder
                 'acces_pmr' => true,
                 'acces_handi_visuel' => false,
                 'acces_handi_audio' => false,
+                'latitude' => 49.4987513,
+                'longitude' => 0.1694637,
             ],
             [
                 'adresse' => '33 Rue du 329e Régiment d’Infanterie, 76620 Le Havre',
@@ -124,6 +154,8 @@ class LieuSeeder extends Seeder
                 'acces_pmr' => true,
                 'acces_handi_visuel' => false,
                 'acces_handi_audio' => false,
+                'latitude' => 49.504059,
+                'longitude' => 0.120714,
             ],
             [
                 'adresse' => 'Square Saint-Roch, 76600 Le Havre',
@@ -131,6 +163,8 @@ class LieuSeeder extends Seeder
                 'acces_pmr' => true,
                 'acces_handi_visuel' => false,
                 'acces_handi_audio' => false,
+                'latitude' => 49.4947626,
+                'longitude' => 0.1020425,
             ],
             [
                 'adresse' => 'Forêt de Montgeon, 76620 Le Havre',
@@ -138,6 +172,8 @@ class LieuSeeder extends Seeder
                 'acces_pmr' => true,
                 'acces_handi_visuel' => false,
                 'acces_handi_audio' => false,
+                'latitude' => 49.5204058,
+                'longitude' => 0.1409931,
             ],
             [
                 'adresse' => '23 Rue de l’Abbaye, 76600 Le Havre',
@@ -145,6 +181,8 @@ class LieuSeeder extends Seeder
                 'acces_pmr' => false,
                 'acces_handi_visuel' => false,
                 'acces_handi_audio' => false,
+                'latitude' => 49.5035363,
+                'longitude' => 0.1654403,
             ],
             [
                 'adresse' => 'Jardin japonais, 76600 Le Havre',
@@ -152,6 +190,8 @@ class LieuSeeder extends Seeder
                 'acces_pmr' => true,
                 'acces_handi_visuel' => false,
                 'acces_handi_audio' => false,
+                'latitude' => 49.4888411,
+                'longitude' => 0.1190771,
             ],
             [
                 'adresse' => 'Skatepark, Promenade André Duroméa, 76620 Le Havre',
@@ -159,6 +199,8 @@ class LieuSeeder extends Seeder
                 'acces_pmr' => true,
                 'acces_handi_visuel' => false,
                 'acces_handi_audio' => false,
+                'latitude' => 49.4941322,
+                'longitude' => 0.0942489,
             ],
             [
                 'adresse' => '3 Rue du Général Sarrail, 76600 Le Havre',
@@ -166,6 +208,8 @@ class LieuSeeder extends Seeder
                 'acces_pmr' => true,
                 'acces_handi_visuel' => false,
                 'acces_handi_audio' => false,
+                'latitude' => 49.4927743,
+                'longitude' => 0.1201525,
             ],
             [
                 'adresse' => '30 Rue Gabriel Péri, 76600 Le Havre',
@@ -173,6 +217,8 @@ class LieuSeeder extends Seeder
                 'acces_pmr' => true,
                 'acces_handi_visuel' => false,
                 'acces_handi_audio' => false,
+                'latitude' => 49.4945255,
+                'longitude' => 0.1185272,
             ],
             [
                 'adresse' => 'Rue de l’Aviateur Guérin, 76600 Le Havre',
@@ -180,6 +226,8 @@ class LieuSeeder extends Seeder
                 'acces_pmr' => true,
                 'acces_handi_visuel' => false,
                 'acces_handi_audio' => false,
+                'latitude' => 49.4881264,
+                'longitude' => 0.1310146,
             ],
             [
                 'adresse' => '5 Rue du Guesclin, 76600 Le Havre',
@@ -187,6 +235,8 @@ class LieuSeeder extends Seeder
                 'acces_pmr' => true,
                 'acces_handi_visuel' => false,
                 'acces_handi_audio' => false,
+                'latitude' => 49.4962557,
+                'longitude' => 0.1264023,
             ],
         ];
 
