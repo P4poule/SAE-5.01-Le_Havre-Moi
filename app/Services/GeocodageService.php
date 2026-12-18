@@ -7,11 +7,11 @@ use JsonException;
 use RuntimeException;
 
 /**
- * Convertit une adresse française en coordonnées via Nominatim.
+ * Convertit une adresse française en coordonnées via Photon.
  */
 class GeocodageService
 {
-    private const URL_NOMINATIM = 'https://nominatim.openstreetmap.org/search';
+    private const URL_PHOTON = 'https://photon.komoot.io/api/';
 
     public function __construct(private readonly CURLRequest $client)
     {
@@ -22,46 +22,45 @@ class GeocodageService
      */
     public function coordonnees(string $adresse): ?array
     {
-        $reponse = $this->client->get(self::URL_NOMINATIM, [
+        $reponse = $this->client->get(self::URL_PHOTON, [
             'query' => [
                 'q'              => $adresse,
-                'format'         => 'jsonv2',
                 'limit'          => 1,
-                'countrycodes'   => 'fr',
-                'addressdetails' => 0,
+                'lang'           => 'fr',
             ],
             'headers' => [
-                'User-Agent' => 'LeHavreMoi/1.0 (backend geocoding)',
+                'User-Agent' => 'LeHavreMoi/1.0',
             ],
             'timeout' => 5,
         ]);
 
         if ($reponse->getStatusCode() !== 200) {
-            throw new RuntimeException('Le service de géocodage est indisponible.');
+            throw new RuntimeException('Le service Photon est indisponible.');
         }
 
         try {
             $resultats = json_decode($reponse->getBody(), true, 512, JSON_THROW_ON_ERROR);
         } catch (JsonException $exception) {
-            throw new RuntimeException('Réponse invalide du service de géocodage.', 0, $exception);
+            throw new RuntimeException('Réponse invalide du service Photon.', 0, $exception);
         }
 
-        if (!is_array($resultats) || $resultats === []) {
+        $features = $resultats['features'] ?? null;
+        if (!is_array($features) || $features === []) {
             return null;
         }
 
-        $resultat = $resultats[0] ?? null;
-        if (!is_array($resultat)
-            || !is_numeric($resultat['lat'] ?? null)
-            || !is_numeric($resultat['lon'] ?? null)
+        $coordonnees = $features[0]['geometry']['coordinates'] ?? null;
+        if (!is_array($coordonnees)
+            || !is_numeric($coordonnees[0] ?? null)
+            || !is_numeric($coordonnees[1] ?? null)
         ) {
-            throw new RuntimeException('Coordonnées invalides retournées par le service.');
+            throw new RuntimeException('Coordonnées invalides retournées par Photon.');
         }
 
-        $latitude = (float) $resultat['lat'];
-        $longitude = (float) $resultat['lon'];
+        $longitude = (float) $coordonnees[0];
+        $latitude = (float) $coordonnees[1];
         if ($latitude < -90 || $latitude > 90 || $longitude < -180 || $longitude > 180) {
-            throw new RuntimeException('Coordonnées hors limites retournées par le service.');
+            throw new RuntimeException('Coordonnées hors limites retournées par Photon.');
         }
 
         return [

@@ -19,6 +19,7 @@
             $pmr = in_array($activite['acces_pmr'] ?? null, [true, 1, '1', 't', 'true'], true);
             ?>
             <li class="lh-panel position-relative p-3 mb-2"
+                data-lieu-id="<?= esc((string) $activite['id_lieu'], 'attr') ?>"
                 data-coordonnees-url="<?= esc(site_url('api/activites/' . $activite['id_activite'] . '/coordonnees'), 'attr') ?>"
                 data-latitude="<?= esc((string) ($activite['latitude'] ?? ''), 'attr') ?>"
                 data-longitude="<?= esc((string) ($activite['longitude'] ?? ''), 'attr') ?>"

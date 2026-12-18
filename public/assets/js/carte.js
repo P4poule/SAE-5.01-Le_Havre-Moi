@@ -72,11 +72,20 @@
 
     const lieux = new Map();
 
-    function ajouterLieu(ligne, latitude, longitude) {
-        if (!latitude?.trim() || !longitude?.trim()) return;
+    function coordonneesValides(latitude, longitude) {
+        if (![latitude, longitude].every(value => typeof value === 'number' || typeof value === 'string')
+            || latitude === '' || longitude === ''
+        ) return false;
         const lat = Number(latitude);
         const lon = Number(longitude);
-        if (!Number.isFinite(lat) || Math.abs(lat) > 90 || !Number.isFinite(lon) || Math.abs(lon) > 180) return;
+        return Number.isFinite(lat) && Math.abs(lat) <= 90
+            && Number.isFinite(lon) && Math.abs(lon) <= 180;
+    }
+
+    function ajouterLieu(ligne, latitude, longitude) {
+        if (!coordonneesValides(latitude, longitude)) return;
+        const lat = Number(latitude);
+        const lon = Number(longitude);
 
         const cle = [lat, lon].join(',');
         if (!lieux.has(cle)) {
@@ -95,23 +104,52 @@
         lieux.get(cle).lignes.push(ligne);
     }
 
-    async function chargerCoordonnees(ligne) {
-        try {
-            const reponse = await fetch(ligne.dataset.coordonneesUrl, {
-                headers: { Accept: 'application/json' },
-            });
-            if (!reponse.ok) throw new Error('Réponse API invalide');
+    const requetesCoordonnees = new Map();
+    let fileRequetesCoordonnees = Promise.resolve();
+    let derniereRequeteCoordonnees = 0;
 
-            const { latitude, longitude } = await reponse.json();
-            if (latitude !== undefined && longitude !== undefined) {
-                ligne.dataset.latitude = latitude;
-                ligne.dataset.longitude = longitude;
+    function demanderCoordonnees(url) {
+        const requete = fileRequetesCoordonnees.then(async () => {
+            const attente = Math.max(0, 1100 - (Date.now() - derniereRequeteCoordonnees));
+            if (attente) await new Promise(resolve => setTimeout(resolve, attente));
+            derniereRequeteCoordonnees = Date.now();
+
+            const reponse = await fetch(url, { headers: { Accept: 'application/json' } });
+            if (!reponse.ok) throw new Error('Réponse API invalide (' + reponse.status + ')');
+
+            const coordonnees = await reponse.json();
+            if (!coordonneesValides(coordonnees.latitude, coordonnees.longitude)) {
+                throw new Error('Coordonnées API invalides');
             }
-        } catch {
-            // Les coordonnées déjà présentes dans la base restent utilisées comme secours.
+            return coordonnees;
+        });
+        fileRequetesCoordonnees = requete.then(() => undefined, () => undefined);
+        return requete;
+    }
+
+    async function chargerCoordonnees(ligne) {
+        if (coordonneesValides(ligne.dataset.latitude, ligne.dataset.longitude)) {
+            ajouterLieu(ligne, ligne.dataset.latitude, ligne.dataset.longitude);
+            actualiserPoints();
+            return;
+        }
+
+        let requete = requetesCoordonnees.get(ligne.dataset.lieuId);
+        if (!requete) {
+            requete = demanderCoordonnees(ligne.dataset.coordonneesUrl);
+            requetesCoordonnees.set(ligne.dataset.lieuId, requete);
+        }
+
+        try {
+            const { latitude, longitude } = await requete;
+            ligne.dataset.latitude = latitude;
+            ligne.dataset.longitude = longitude;
+        } catch (erreur) {
+            console.error('Échec du chargement des coordonnées du lieu ' + ligne.dataset.lieuId, erreur);
         }
 
         ajouterLieu(ligne, ligne.dataset.latitude, ligne.dataset.longitude);
+        actualiserPoints();
     }
 
     function actualiserPoints() {
