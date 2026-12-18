@@ -49,6 +49,7 @@
     <div class="lh-event-actions">
         <?= component('bouton_icone', [
             'icon'       => 'interface/heart-nav',
+            'reserve'    => true,
             'iconActive' => 'interface/heart-small-active',
             'label'      => ! empty($favorite) ? 'Retirer des favoris' : 'Ajouter aux favoris',
             'href'       => null, // sinon le $href de la ligne est hérité et le cœur devient un lien

@@ -27,7 +27,7 @@
     <link rel="stylesheet" href="<?= base_url('assets/css/app.css') ?>">
     <?= $this->renderSection('styles') ?>
 </head>
-<body class="d-flex flex-column min-vh-100" data-favoris="<?= site_url('compte/favoris') ?>" data-connexion="<?= site_url('connexion') ?>"<?= session('connecte') === true ? ' data-connecte' : '' ?>>
+<body class="d-flex flex-column min-vh-100" data-favoris="<?= site_url('compte/favoris') ?>">
     <a class="visually-hidden-focusable position-absolute top-0 start-0 m-2 btn btn-primary btn-sm" href="#contenu">Aller au contenu</a>
 
     <?= $this->include('partials/navbar') ?>

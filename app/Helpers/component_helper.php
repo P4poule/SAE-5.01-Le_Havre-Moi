@@ -13,8 +13,26 @@ if (! function_exists('component')) {
      */
     function component(string $name, array $data = []): string
     {
+        // Les boutons réservés deviennent des boutons natifs désactivés, sans URL.
+        if (in_array($name, ['bouton', 'bouton_icone'], true) && ! empty($data['reserve']) && session('connecte') !== true) {
+            $data['href'] = null;
+            $data['attrs']['data-reserve'] = true;
+            $data['attrs']['disabled'] = true;
+            $data['attrs']['title'] = 'Connexion requise';
+        }
+
         return view('components/' . $name, $data, ['saveData' => false]);
     }
+}
+
+/** Un lien réservé reste visible sans destination pour les visiteurs. */
+function lh_lien(string $url, bool $reserve = false): string
+{
+    if ($reserve && session('connecte') !== true) {
+        return lh_attrs(['role' => 'link', 'aria-disabled' => 'true', 'title' => 'Connexion requise']);
+    }
+
+    return lh_attrs(['href' => $url]);
 }
 
 if (! function_exists('icon_url')) {

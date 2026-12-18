@@ -9,7 +9,7 @@
  */
 $classes = 'lh-category' . (($variant ?? 'default') === 'hero' ? ' lh-category-hero' : '');
 ?>
-<a href="<?= esc($href ?? '#', 'attr') ?>" class="<?= $classes ?>">
+<a<?= lh_lien($href ?? '#', $reserve ?? false) ?> class="<?= $classes ?>">
     <span class="lh-category-icon"><img src="<?= esc(icon_url($icon), 'attr') ?>" alt="" width="26" height="26"></span>
     <?= esc($label) ?>
 </a>

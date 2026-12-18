@@ -618,6 +618,23 @@ h1, h2, h3, .h1, .h2, .h3 { line-height: 1.2; margin-bottom: 0; }
     transition: background-color .15s, transform .15s;
 }
 .lh-category:hover { background: #d3eaf3; color: var(--lh-blue); transform: translateY(-2px); }
+/* Actions réservées aux membres */
+a[role="link"][aria-disabled="true"],
+.lh-navbar .nav-link[aria-disabled="true"],
+.lh-footer-links a[aria-disabled="true"] {
+    color: #707070;
+    pointer-events: none;
+    text-decoration: none;
+}
+.lh-footer-links a[role="link"][aria-disabled="true"] { color: #bdbdbd; }
+.lh-category[aria-disabled="true"],
+.btn[data-reserve]:disabled {
+    filter: grayscale(1);
+    opacity: .65;
+}
+.lh-navbar .nav-link[aria-disabled="true"],
+.btn[data-reserve]:disabled { cursor: not-allowed; pointer-events: auto; }
+
 .lh-category img { width: 26px; height: 26px; }
 
 /* --------------------------------------------------------------------------

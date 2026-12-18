@@ -8,7 +8,7 @@ $sections = [
         . '<li>Formulaires avec libellés explicites et messages d’erreur lus par les lecteurs d’écran.</li>'
         . '<li>Mise en page adaptée aux mobiles et au zoom jusqu’à 200 %.</li></ul>'],
     ['id' => 'limites', 'title' => 'Limites connues', 'html' => '<p>La carte interactive reste difficile à utiliser sans la souris ou avec un lecteur d’écran. Les mêmes lieux sont disponibles sous forme de liste sur la page <a href="' . site_url('activites') . '">Activités</a>.</p>'],
-    ['id' => 'signaler', 'title' => 'Signaler un problème', 'html' => '<p>Si tu n’arrives pas à accéder à un contenu ou à un service, écris-nous via la page <a href="' . site_url('contact') . '">Contact</a> : nous te répondrons et te proposerons une alternative.</p>'],
+    ['id' => 'signaler', 'title' => 'Signaler un problème', 'html' => '<p>Si tu n’arrives pas à accéder à un contenu ou à un service, écris-nous via la page <a' . lh_lien(site_url('contact'), true) . '>Contact</a> : nous te répondrons et te proposerons une alternative.</p>'],
     ['id' => 'recours', 'title' => 'Voies de recours', 'html' => '<p>Si tu n’obtiens pas de réponse satisfaisante, tu peux saisir le <a href="https://www.defenseurdesdroits.fr" rel="noopener" target="_blank">Défenseur des droits</a>.</p>'],
 ];
 ?>

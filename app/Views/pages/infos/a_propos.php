@@ -13,7 +13,7 @@ $rubriques = [
     ['Carte', 'categories/map', site_url('carte')],
     ['Événements', 'categories/cal', site_url('evenements')],
     ['Bons plans', 'categories/tag', site_url('bons-plans')],
-    ['Communauté', 'categories/people', site_url('communaute')],
+    ['Communauté', 'categories/people', site_url('communaute'), true],
 ];
 
 ?>
@@ -61,8 +61,9 @@ $rubriques = [
             <h2 id="t-rubriques">Ce que tu trouveras ici</h2>
             <p class="lh-lead">Tout le site en un coup d’œil.</p>
             <nav class="lh-apropos-rubriques" aria-labelledby="t-rubriques">
-                <?php foreach ($rubriques as [$label, $icon, $href]): ?>
-                    <?= component('tuile_categorie', ['label' => $label, 'icon' => $icon, 'href' => $href]) ?>
+                <?php foreach ($rubriques as $rubrique):
+                    [$label, $icon, $href, $reserve] = $rubrique + [3 => false]; ?>
+                    <?= component('tuile_categorie', ['label' => $label, 'icon' => $icon, 'href' => $href, 'reserve' => $reserve]) ?>
                 <?php endforeach ?>
             </nav>
         </section>
@@ -75,8 +76,8 @@ $rubriques = [
                 <p class="mb-0">L’équipe lit tous les messages et vérifie chaque proposition avant de la publier.</p>
             </div>
             <div class="d-flex flex-wrap gap-2">
-                <?= component('bouton', ['label' => 'Nous contacter', 'size' => 'sm', 'href' => site_url('contact')]) ?>
-                <?= component('bouton', ['label' => 'Proposer un bon plan', 'size' => 'sm', 'variant' => 'secondary', 'href' => '#']) ?>
+                <?= component('bouton', ['label' => 'Nous contacter', 'reserve' => true, 'size' => 'sm', 'href' => site_url('contact')]) ?>
+                <?= component('bouton', ['label' => 'Proposer un bon plan', 'reserve' => true, 'size' => 'sm', 'variant' => 'secondary', 'href' => '#']) ?>
             </div>
         </section>
     </div>

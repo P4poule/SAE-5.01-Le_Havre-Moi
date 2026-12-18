@@ -88,6 +88,7 @@ $dateAvis = static fn (string $date): string => IntlDateFormatter::formatObject(
                     <?php if ($boutonPrincipal !== null): ?><?= component('bouton', $boutonPrincipal + ['block' => true]) ?><?php endif ?>
                     <?php // Enregistrement géré par app.js ?>
                     <?= component('bouton', [
+                        'reserve'    => true,
                         'label' => 'Ajouter aux favoris', 'labelActive' => 'Dans tes favoris',
                         'icon' => 'interface/heart-small', 'iconActive' => 'interface/heart-small-active',
                         'variant' => $boutonPrincipal !== null ? 'secondary' : 'primary',

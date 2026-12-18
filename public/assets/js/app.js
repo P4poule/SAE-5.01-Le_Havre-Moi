@@ -17,18 +17,12 @@ window.lhFavori = async (ajout, favori) => {
 };
 
 // Bouton favori des cartes activité. Avec data-favori="Type/id", l'ajout ou le retrait est enregistré :
-// le cœur change tout de suite et revient en arrière en cas d'erreur. Visiteur non connecté : renvoi vers
-// la connexion. Sans data-favori : bascule visuelle seule.
+// le cœur change tout de suite et revient en arrière en cas d'erreur. Sans data-favori : bascule visuelle seule.
 document.addEventListener('click', async (event) => {
     const button = event.target.closest('[data-lh-favorite]');
     if (!button || button.disabled) return;
 
     const { favori } = button.dataset;
-    const corps = document.body.dataset;
-    if (favori && !('connecte' in corps)) {
-        window.location.href = `${corps.connexion}?retour=${encodeURIComponent(window.location.pathname.replace(/^.*index\.php/, '') + window.location.search)}`;
-        return;
-    }
 
     const appliquer = (actif) => {
         button.setAttribute('aria-pressed', String(actif));

@@ -52,13 +52,13 @@ if ($isAdmin) {
             <ul class="navbar-nav">
                 <?php foreach ($navLinks as $key => [$label, $url]): ?>
                 <li class="nav-item">
-                    <a class="nav-link<?= $key === $active ? ' active' : '' ?>" href="<?= esc($url, 'attr') ?>"<?= $key === $active ? ' aria-current="page"' : '' ?>><?= esc($label) ?></a>
+                    <a class="nav-link<?= $key === $active ? ' active' : '' ?>"<?= lh_lien($url, in_array($key, ['communaute', 'contact'], true)) ?><?= $key === $active ? ' aria-current="page"' : '' ?>><?= esc($label) ?></a>
                 </li>
                 <?php endforeach ?>
             </ul>
             <div class="lh-navbar-actions">
                 <?php if (! $isAdmin): ?>
-                <?= component('bouton_icone', ['icon' => 'interface/heart-nav', 'label' => 'Mes favoris', 'href' => site_url('compte/favoris')]) ?>
+                <?= component('bouton_icone', ['icon' => 'interface/heart-nav', 'label' => 'Mes favoris', 'reserve' => true, 'href' => site_url('compte/favoris')]) ?>
                 <?php endif ?>
                 <?php if (session('connecte') === true): ?>
                 <div class="dropdown" data-bs-theme="light">

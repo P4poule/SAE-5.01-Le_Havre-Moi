@@ -29,6 +29,7 @@ if (! empty($favoriType) && ! empty($favoriId)) {
         <?php if (! empty($category)): ?><?= component('badge', ['label' => $category, 'variant' => 'white']) ?><?php endif ?>
         <?= component('bouton_icone', [
             'icon'       => 'interface/heart-small',
+            'reserve'    => true,
             'iconActive' => 'interface/heart-small-active',
             'iconSize' => 16,
             'label'    => ! empty($favorite) ? 'Retirer des favoris' : 'Ajouter aux favoris',

@@ -19,7 +19,7 @@
             <nav aria-label="Informations">
                 <p class="lh-footer-title">Infos</p>
                 <ul class="lh-footer-links">
-                    <li><a href="<?= site_url('contact') ?>">Contact</a></li>
+                    <li><a<?= lh_lien(site_url('contact'), true) ?>>Contact</a></li>
                     <li><a href="<?= site_url('a-propos') ?>">À propos</a></li>
                     <li><a href="<?= site_url('mentions-legales') ?>">Mentions légales</a></li>
                     <li><a href="<?= site_url('accessibilite') ?>">Accessibilité</a></li>
@@ -31,7 +31,7 @@
                 <div class="lh-footer-social">
                     <?= component('bouton_icone', ['icon' => 'reseaux/insta', 'label' => 'Instagram', 'variant' => 'dark', 'href' => '#']) ?>
                     <?= component('bouton_icone', ['icon' => 'reseaux/share', 'label' => 'Partager', 'variant' => 'dark', 'href' => '#']) ?>
-                    <?= component('bouton_icone', ['icon' => 'reseaux/mail', 'label' => 'Nous écrire', 'variant' => 'dark', 'href' => site_url('contact')]) ?>
+                    <?= component('bouton_icone', ['icon' => 'reseaux/mail', 'label' => 'Nous écrire', 'reserve' => true, 'variant' => 'dark', 'href' => site_url('contact')]) ?>
                 </div>
                 <p class="lh-script mb-0">Le Havre à portée de main !</p>
             </div>
