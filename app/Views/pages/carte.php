@@ -2,6 +2,7 @@
 
 <?= $this->section('styles') ?>
 <link rel="stylesheet" href="<?= base_url('assets/vendor/leaflet/leaflet.css') ?>">
+<link rel="stylesheet" href="<?= base_url('assets/vendor/leaflet.markercluster/MarkerCluster.css') ?>">
 <link rel="stylesheet" href="<?= base_url('assets/css/carte.css') ?>">
 <?= $this->endSection() ?>
 
@@ -43,5 +44,6 @@
 
 <?= $this->section('scripts') ?>
 <script src="<?= base_url('assets/vendor/leaflet/leaflet.js') ?>"></script>
+<script src="<?= base_url('assets/vendor/leaflet.markercluster/leaflet.markercluster.js') ?>"></script>
 <script src="<?= base_url('assets/js/carte.js') ?>"></script>
 <?= $this->endSection() ?>

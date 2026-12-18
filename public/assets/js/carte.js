@@ -57,18 +57,40 @@
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
     }).addTo(carte);
 
-    // Plusieurs activités peuvent partager exactement le même lieu.
+    // Une bulle compte les lieux visibles, même si plusieurs activités partagent un lieu.
+    const groupes = L.markerClusterGroup({
+        maxClusterRadius: 48,
+        showCoverageOnHover: false,
+        iconCreateFunction(groupe) {
+            return L.divIcon({
+                className: 'lh-carte-groupe',
+                iconSize: [36, 36],
+                html: `${groupe.getChildCount()}<span class="visually-hidden"> lieux regroupés</span>`,
+            });
+        },
+    }).addTo(carte);
+
     const lieux = new Map();
 
     function ajouterLieu(ligne, latitude, longitude) {
+        if (!latitude?.trim() || !longitude?.trim()) return;
         const lat = Number(latitude);
         const lon = Number(longitude);
         if (!Number.isFinite(lat) || Math.abs(lat) > 90 || !Number.isFinite(lon) || Math.abs(lon) > 180) return;
 
         const cle = [lat, lon].join(',');
         if (!lieux.has(cle)) {
-            const marqueur = L.marker([lat, lon], { icon: iconePoint(0) });
-            lieux.set(cle, { marqueur, lignes: [] });
+            const libelle = document.createElement('span');
+            libelle.className = 'visually-hidden';
+            const icon = L.divIcon({
+                className: 'lh-carte-point',
+                iconSize: [24, 30],
+                iconAnchor: [12, 30],
+                popupAnchor: [0, -28],
+                html: libelle,
+            });
+            const marqueur = L.marker([lat, lon], { icon });
+            lieux.set(cle, { marqueur, libelle, lignes: [] });
         }
         lieux.get(cle).lignes.push(ligne);
     }
@@ -92,37 +114,6 @@
         ajouterLieu(ligne, ligne.dataset.latitude, ligne.dataset.longitude);
     }
 
-    function iconePoint(decalage) {
-        return L.divIcon({
-            className: 'lh-carte-point',
-            iconSize: [24, 30],
-            iconAnchor: [12 - decalage, 30],
-            popupAnchor: [decalage, -28],
-        });
-    }
-
-    // Décaler uniquement les icônes qui se recouvrent au zoom courant.
-    function espacerPoints() {
-        const positions = [];
-        for (const lieu of lieux.values()) {
-            const { marqueur } = lieu;
-            if (!carte.hasLayer(marqueur)) continue;
-            const { x, y } = carte.latLngToLayerPoint(marqueur.getLatLng());
-            let decalage = 0;
-            while (positions.some(p => Math.abs(p.x - x - decalage) < 28 && Math.abs(p.y - y) < 30)) {
-                decalage = decalage > 0 ? -decalage : 28 - decalage;
-            }
-            positions.push({ x: x + decalage, y });
-            if (decalage !== (lieu.decalage ?? 0)) {
-                marqueur.setIcon(iconePoint(decalage));
-                lieu.decalage = decalage;
-                marqueur.getElement().setAttribute('aria-label', lieu.libelle);
-            }
-        }
-    }
-
-    carte.on('zoomend', espacerPoints);
-
     function actualiserPoints() {
         for (const lieu of lieux.values()) {
             const { marqueur, lignes } = lieu;
@@ -132,7 +123,7 @@
             }
             lieu.visibles = visibles;
             if (!visibles.length) {
-                marqueur.remove();
+                groupes.removeLayer(marqueur);
                 continue;
             }
 
@@ -150,9 +141,8 @@
                     maxWidth: 210,
                 });
             }
-            marqueur.addTo(carte);
-            lieu.libelle = noms.join(', ');
-            marqueur.getElement().setAttribute('aria-label', lieu.libelle);
+            lieu.libelle.textContent = noms.join(', ');
+            groupes.addLayer(marqueur);
         }
     }
 
@@ -181,7 +171,6 @@
         }
 
         actualiserPoints();
-        espacerPoints();
         compteur.textContent = total + (total > 1 ? ' résultats' : ' résultat');
         aucunResultat.hidden = total !== 0;
         if (champ.value.trim()) parametres.set('q', champ.value.trim());

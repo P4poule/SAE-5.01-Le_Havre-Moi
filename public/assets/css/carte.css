@@ -66,6 +66,24 @@
     font-family: var(--lh-font);
 }
 
+.lh-carte-groupe {
+    display: grid;
+    place-items: center;
+    border: 3px solid white;
+    border-radius: 50%;
+    background: var(--lh-blue);
+    color: white;
+    font-size: 14px;
+    font-weight: 700;
+    box-shadow: 0 0 0 4px rgb(11 79 108 / 20%), 0 2px 6px #14313f55;
+}
+
+.lh-carte-groupe:hover,
+.lh-carte-groupe:focus-visible {
+    background: var(--lh-ink);
+    border-color: var(--lh-turquoise);
+}
+
 .lh-carte-point::before {
     content: "";
     display: block;
