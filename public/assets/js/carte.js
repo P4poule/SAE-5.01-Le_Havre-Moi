@@ -131,7 +131,6 @@
         if (coordonneesValides(ligne.dataset.latitude, ligne.dataset.longitude)) {
             ajouterLieu(ligne, ligne.dataset.latitude, ligne.dataset.longitude);
             actualiserPoints();
-            espacerPoints();
             return;
         }
 
@@ -151,7 +150,6 @@
 
         ajouterLieu(ligne, ligne.dataset.latitude, ligne.dataset.longitude);
         actualiserPoints();
-        espacerPoints();
     }
 
     function actualiserPoints() {

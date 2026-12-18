@@ -38,6 +38,16 @@ final class GeocodageServiceTest extends CIUnitTestCase
         $this->assertNull($resultat);
     }
 
+    public function testLimiteLaRechercheAuxEnvironsDuHavre(): void
+    {
+        $client = $this->client();
+        $client->setOutput('{"features":[]}');
+
+        (new GeocodageService($client))->coordonnees('12 rue de Paris');
+
+        $this->assertStringContainsString('bbox=0.04%2C49.45%2C0.25%2C49.57', $client->curl_options[CURLOPT_URL]);
+    }
+
     private function client(): MockCURLRequest
     {
         return new MockCURLRequest(config(App::class), new URI('https://photon.komoot.io'));
