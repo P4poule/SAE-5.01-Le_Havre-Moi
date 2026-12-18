@@ -138,4 +138,20 @@ final class ModeleSeederTest extends CIUnitTestCase
         $this->assertTrue($modele->supprimer($id));
         $this->assertNull($modele->recupererParId($id));
     }
+
+    public function testLAdresseDUneActiviteProvientDeSonLieu(): void
+    {
+        $this->assertSame(
+            '2 Boulevard Clemenceau, 76600 Le Havre',
+            (new ActiviteModele())->adresse(1),
+        );
+    }
+
+    public function testLAdresseDUnEvenementProvientDeSonLieu(): void
+    {
+        $this->assertSame(
+            'Espace Oscar Niemeyer, 76600 Le Havre',
+            (new EvenementModele())->adresse(1),
+        );
+    }
 }

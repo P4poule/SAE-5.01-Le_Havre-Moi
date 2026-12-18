@@ -5,13 +5,52 @@ namespace App\Controllers;
 use App\Models\ActiviteModele;
 use App\Models\FavoriActiviteModele;
 use App\Services\CatalogueService;
+use App\Services\GeocodageService;
 use App\Models\AvisActiviteModele;
+use CodeIgniter\HTTP\ResponseInterface;
+use RuntimeException;
+use Throwable;
 
 /**
  * Catalogue des activités : liste filtrable (/activites?categorie=nature&prix=gratuit) et fiche détaillée.
  */
 class Activites extends BaseController
 {
+    /** Géocode l'adresse d'une activité et renvoie les coordonnées en JSON. */
+    public function coordonnees(int $id): ResponseInterface
+    {
+        $adresse = (new ActiviteModele())->adresse($id);
+        if ($adresse === null) {
+            return $this->response
+                ->setStatusCode(404)
+                ->setJSON(['message' => 'Adresse introuvable pour cette activité.']);
+        }
+
+        try {
+            $coordonnees = (new GeocodageService(service('curlrequest')))->coordonnees($adresse);
+        } catch (RuntimeException $exception) {
+            log_message('error', 'Erreur de géocodage activité : ' . $exception->getMessage());
+
+            return $this->response
+                ->setStatusCode(502)
+                ->setJSON(['message' => 'Impossible de géocoder cette adresse pour le moment.']);
+        } catch (Throwable $exception) {
+            log_message('error', 'Erreur inattendue de géocodage activité : ' . $exception->getMessage());
+
+            return $this->response
+                ->setStatusCode(502)
+                ->setJSON(['message' => 'Impossible de géocoder cette adresse pour le moment.']);
+        }
+
+        if ($coordonnees === null) {
+            return $this->response
+                ->setStatusCode(404)
+                ->setJSON(['message' => 'Coordonnées introuvables pour cette adresse.']);
+        }
+
+        return $this->response->setJSON($coordonnees);
+    }
+
     public function index(): string
     {
         $parametres = (array) $this->request->getGet();

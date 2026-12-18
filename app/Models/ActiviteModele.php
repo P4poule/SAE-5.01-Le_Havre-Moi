@@ -38,6 +38,20 @@ class ActiviteModele extends ModeleBase
         return $this->pourCatalogue([$id])[0] ?? null;
     }
 
+    /** Adresse du lieu associé à une activité validée. */
+    public function adresse(int $id): ?string
+    {
+        $ligne = $this->select('lieu.adresse')
+            ->join('lieu', 'lieu.id_lieu = activite.id_lieu')
+            ->where('activite.id_activite', $id)
+            ->where('activite.statut', 'valide')
+            ->first();
+
+        $adresse = $ligne['adresse'] ?? null;
+
+        return is_string($adresse) && trim($adresse) !== '' ? trim($adresse) : null;
+    }
+
     /**
      * Activités validées avec leur lieu, leurs catégories, leur note moyenne et les champs d'affichage
      * (image, tarif). $ids limite la liste à ces activités ; une liste vide ne renvoie rien.

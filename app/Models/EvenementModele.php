@@ -23,4 +23,18 @@ class EvenementModele extends ModeleBase
         'date_proposition',
         'motif_refus',
     ];
+
+    /** Adresse du lieu associé à un événement validé. */
+    public function adresse(int $id): ?string
+    {
+        $ligne = $this->select('lieu.adresse')
+            ->join('lieu', 'lieu.id_lieu = evenement.id_lieu')
+            ->where('evenement.id_evenement', $id)
+            ->where('evenement.statut', 'valide')
+            ->first();
+
+        $adresse = $ligne['adresse'] ?? null;
+
+        return is_string($adresse) && trim($adresse) !== '' ? trim($adresse) : null;
+    }
 }
