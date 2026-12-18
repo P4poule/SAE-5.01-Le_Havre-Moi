@@ -105,27 +105,39 @@
     }
 
     const requetesCoordonnees = new Map();
+    let fileRequetesCoordonnees = Promise.resolve();
+    let derniereRequeteCoordonnees = 0;
+
+    function demanderCoordonnees(url) {
+        const requete = fileRequetesCoordonnees.then(async () => {
+            const attente = Math.max(0, 1100 - (Date.now() - derniereRequeteCoordonnees));
+            if (attente) await new Promise(resolve => setTimeout(resolve, attente));
+            derniereRequeteCoordonnees = Date.now();
+
+            const reponse = await fetch(url, { headers: { Accept: 'application/json' } });
+            if (!reponse.ok) throw new Error('Réponse API invalide (' + reponse.status + ')');
+
+            const coordonnees = await reponse.json();
+            if (!coordonneesValides(coordonnees.latitude, coordonnees.longitude)) {
+                throw new Error('Coordonnées API invalides');
+            }
+            return coordonnees;
+        });
+        fileRequetesCoordonnees = requete.then(() => undefined, () => undefined);
+        return requete;
+    }
 
     async function chargerCoordonnees(ligne) {
         if (coordonneesValides(ligne.dataset.latitude, ligne.dataset.longitude)) {
             ajouterLieu(ligne, ligne.dataset.latitude, ligne.dataset.longitude);
+            actualiserPoints();
+            espacerPoints();
             return;
         }
 
         let requete = requetesCoordonnees.get(ligne.dataset.lieuId);
         if (!requete) {
-            requete = (async () => {
-                const reponse = await fetch(ligne.dataset.coordonneesUrl, {
-                    headers: { Accept: 'application/json' },
-                });
-                if (!reponse.ok) throw new Error('Réponse API invalide');
-
-                const coordonnees = await reponse.json();
-                if (!coordonneesValides(coordonnees.latitude, coordonnees.longitude)) {
-                    throw new Error('Coordonnées API invalides');
-                }
-                return coordonnees;
-            })();
+            requete = demanderCoordonnees(ligne.dataset.coordonneesUrl);
             requetesCoordonnees.set(ligne.dataset.lieuId, requete);
         }
 
@@ -133,11 +145,13 @@
             const { latitude, longitude } = await requete;
             ligne.dataset.latitude = latitude;
             ligne.dataset.longitude = longitude;
-        } catch {
-            // Une adresse non géocodable n'empêche pas l'affichage des autres lieux.
+        } catch (erreur) {
+            console.error('Échec du chargement des coordonnées du lieu ' + ligne.dataset.lieuId, erreur);
         }
 
         ajouterLieu(ligne, ligne.dataset.latitude, ligne.dataset.longitude);
+        actualiserPoints();
+        espacerPoints();
     }
 
     function actualiserPoints() {
