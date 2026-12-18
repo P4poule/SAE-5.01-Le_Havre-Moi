@@ -95,27 +95,4 @@ class ActiviteModele extends ModeleBase
 
         return array_values($activites);
     }
-
-    /** URL de l'image (lien absolu ou chemin du site), illustration par défaut sinon. */
-    private static function urlImage(?string $lien): string
-    {
-        if ($lien === null || trim($lien) === '') {
-            return base_url('assets/img/illustrations/ville.svg');
-        }
-
-        return preg_match('#^https?://#i', $lien) === 1 ? $lien : base_url(ltrim($lien, '/'));
-    }
-
-    /** « Gratuit », « 7 € », « 3,50 € » ou « Tarif non renseigné ». */
-    private static function tarif(mixed $prix): string
-    {
-        if ($prix === null || $prix === '') {
-            return 'Tarif non renseigné';
-        }
-        if ((float) $prix === 0.0) {
-            return 'Gratuit';
-        }
-
-        return rtrim(rtrim(number_format((float) $prix, 2, ',', ' '), '0'), ',') . ' €';
-    }
 }

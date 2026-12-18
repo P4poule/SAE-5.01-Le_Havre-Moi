@@ -11,7 +11,9 @@
  * @var bool        $free       Affiche le badge « Gratuit »
  * @var string|null $promo      Badge promo (ex. '-50%')
  * @var float|null  $rating     Note sur 5
+ * @var string|null $resume     Texte court sous le titre (ex. bons plans)
  * @var string      $href       Lien « Voir plus »
+ * @var string      $cta        Libellé du lien (défaut 'Voir plus')
  * @var bool        $favorite   Déjà en favori
  * @var string|null $favoriType Type pour les routes favoris ('Activite', 'Evenement', 'BonPlan') ;
  * @var int|null    $favoriId   avec $favoriId, le cœur enregistre le favori (sinon, simple bascule visuelle)
@@ -38,6 +40,7 @@ if (! empty($favoriType) && ! empty($favoriId)) {
     </div>
     <div class="lh-card-body">
         <h3 class="lh-card-title"><?= esc($title) ?></h3>
+        <?php if (! empty($resume)): ?><p class="lh-card-resume"><?= esc($resume) ?></p><?php endif ?>
         <?php if (! empty($address)): ?>
         <div class="lh-card-meta"><img src="<?= esc(icon_url('interface/pin'), 'attr') ?>" alt="" width="14" height="14"><span><span class="visually-hidden">Adresse : </span><?= esc($address) ?></span></div>
         <?php endif ?>
@@ -55,6 +58,6 @@ if (! empty($favoriType) && ! empty($favoriId)) {
             </span>
             <?php endif ?>
         </div>
-        <?= component('bouton', ['label' => 'Voir plus', 'href' => $href ?? '#', 'block' => true]) ?>
+        <?= component('bouton', ['label' => $cta ?? 'Voir plus', 'href' => $href ?? '#', 'block' => true]) ?>
     </div>
 </article>

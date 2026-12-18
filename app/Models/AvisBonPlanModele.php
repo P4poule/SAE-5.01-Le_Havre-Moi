@@ -16,4 +16,16 @@ class AvisBonPlanModele extends ModeleBase
         'commentaire',
         'date_avis',
     ];
+
+    public function getNoteMoyenne(int $idBonPlan): float
+    {
+        return (float) $this->where('id_bon_plan', $idBonPlan)
+                        ->selectAvg('note')
+                        ->first()['note'];
+    }
+
+    public function getNombreAvis(int $idBonPlan): int
+    {
+        return $this->where('id_bon_plan', $idBonPlan)->countAllResults();
+    }
 }

@@ -3,22 +3,38 @@
 namespace App\Controllers;
 
 use App\Models\BonPlanModele;
+use App\Models\FavoriBonPlanModele;
 use App\Services\CatalogueService;
 use App\Models\AvisBonPlanModele;
+use App\Traits\GestionAvis;
 
 /**
  * Bons plans : offres, réductions et activités gratuites pour les étudiants.
  */
 class BonsPlans extends BaseController
 {
+    use GestionAvis;
+
     public function index(): string
     {
         $parametres = (array) $this->request->getGet();
-        $catalogue = $this->recupererCatalogue($parametres);
+        $ids = array_map('intval', array_column($this->recupererCatalogue($parametres), 'id_bon_plan'));
+        $catalogue = (new BonPlanModele())->pourCatalogue($ids);
+
+        // ?offre=gratuit ou ?offre=reduction (les bons plans n'ont pas de catégorie en base)
+        $offre = $parametres['offre'] ?? null;
+        if ($offre === 'gratuit') {
+            $catalogue = array_filter($catalogue, static fn (array $b): bool => $b['tarif'] === 'Gratuit');
+        } elseif ($offre === 'reduction') {
+            $catalogue = array_filter($catalogue, static fn (array $b): bool => $b['remise'] !== null);
+        } else {
+            $offre = null;
+        }
 
         return $this->page('bons_plans/index', 'Bons plans', 'bons-plans', [
-            'catalogue' => $catalogue,
-            'filtres' => $parametres,
+            'catalogue'  => $catalogue,
+            'offre'      => $offre,
+            'idsFavoris' => $this->idsFavoris(new FavoriBonPlanModele(), 'id_bon_plan'),
         ]);
     }
 
@@ -36,46 +52,25 @@ class BonsPlans extends BaseController
         );
     }
 
-    public function ajoutCommentaire($idBonPlan)
+    public function ajoutCommentaire(int $id)
     {
-        $avisModele = new AvisBonPlanModele();
+        return $this->publierAvis(new AvisBonPlanModele(), 'id_bon_plan', $id);
+    }
 
-        // Récupération de l'utilisateur connecté
-        $idUtilisateur = session()->get('id_utilisateur');
-
-        if (!$idUtilisateur) {
-            return redirect()->to('/connexion')
-                ->with('error', 'Vous devez être connecté pour commenter.');
-        }
-
-        // Récupération des données POST
-        $note = $this->request->getPost('note');
-        $commentaire = $this->request->getPost('commentaire');
-
-        // Vérification de la note
-        if (!is_numeric($note) || $note < 1 || $note > 5 || (int)$note != $note) {
-            return redirect()->back()->with('error', 'Note invalide.');
-        }
-
-        // Vérification du commentaire
-        if (empty(trim($commentaire))) {
-            return redirect()->back()->with('error', 'Le commentaire est obligatoire.');
-        }
-
-        // Insertion de l'avis
-        $avisModele->insert([
-            'id_utilisateur' => $idUtilisateur,
-            'id_bon_plan'    => $idBonPlan,
-            'note'           => $note,
-            'commentaire'    => trim($commentaire),
-            'date_avis'      => date('Y-m-d H:i:s')
-        ]);
-
-        return redirect()->back()->with('success', 'Votre avis a été ajouté.');
+    public function supprimerCommentaire(int $id, int $idAvis)
+    {
+        return $this->supprimerAvis(new AvisBonPlanModele(), 'id_bon_plan', $id, $idAvis);
     }
 
     public function show(int $id): string
     {
-        return $this->page('bons_plans/show', 'Bon plan', 'bons-plans', ['id' => $id]);
+        $bonPlan = (new BonPlanModele())->fiche($id);
+
+        if ($bonPlan === null) {
+            throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound('Bon plan introuvable.');
+        }
+
+        return $this->page('bons_plans/show', $bonPlan['nom'], 'bons-plans', ['bonPlan' => $bonPlan]
+            + $this->donneesAvis(new AvisBonPlanModele(), new FavoriBonPlanModele(), 'id_bon_plan', $id));
     }
 }

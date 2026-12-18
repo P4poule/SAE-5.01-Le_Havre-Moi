@@ -16,4 +16,16 @@ class AvisEvenementModele extends ModeleBase
         'commentaire',
         'date_avis',
     ];
+
+    public function getNoteMoyenne(int $idEvenement): float
+    {
+        return (float) $this->where('id_evenement', $idEvenement)
+                        ->selectAvg('note')
+                        ->first()['note'];
+    }
+
+    public function getNombreAvis(int $idEvenement): int
+    {
+        return $this->where('id_evenement', $idEvenement)->countAllResults();
+    }
 }

@@ -3,23 +3,88 @@
 namespace App\Controllers;
 
 use App\Models\EvenementModele;
+use App\Models\FavoriEvenementModele;
 use App\Services\CatalogueService;
 use App\Models\AvisEvenementModele;
+use App\Traits\GestionAvis;
+use DateTimeImmutable;
 
 /**
  * Événements étudiants du Havre : liste et fiche détaillée.
  */
 class Evenements extends BaseController
 {
+    use GestionAvis;
+
+    /**
+     * Liste : /evenements?periode=semaine|mois|gratuits (à venir par défaut) ou ?jour=2026-12-24.
+     * ?mois=2026-12 choisit le mois affiché dans le calendrier.
+     */
     public function index(): string
     {
         $parametres = (array) $this->request->getGet();
-        $catalogue = $this->recupererCatalogue($parametres);
+        $ids = array_map('intval', array_column($this->recupererCatalogue($parametres), 'id_evenement'));
+        $catalogue = (new EvenementModele())->pourCatalogue($ids);
+
+        $aujourdhui = new DateTimeImmutable('today');
+        $jour = $this->lireDate($parametres['jour'] ?? null, 'Y-m-d');
+        $mois = $this->lireDate($parametres['mois'] ?? null, 'Y-m') ?? ($jour ?? $aujourdhui)->modify('first day of this month');
+        $periode = $parametres['periode'] ?? null;
+        if ($jour !== null) {
+            $periode = null;
+        } elseif (! in_array($periode, ['semaine', 'mois', 'gratuits'], true)) {
+            $periode = 'avenir';
+        }
+
+        $evenements = match ($periode) {
+            null      => $this->entre($catalogue, $jour, $jour->modify('+1 day')),
+            'semaine' => $this->entre($catalogue, $aujourdhui, $aujourdhui->modify('next monday')),
+            'mois'    => $this->entre($catalogue, $aujourdhui, $aujourdhui->modify('first day of next month')),
+            default   => $this->entre($catalogue, $aujourdhui),
+        };
+        if ($periode === 'gratuits') {
+            $evenements = array_filter($evenements, static fn (array $e): bool => $e['tarif'] === 'Gratuit');
+        }
+
+        // Jours du mois affiché où a lieu au moins un événement
+        $joursEvenements = [];
+        for ($j = $mois; $j->format('Y-m') === $mois->format('Y-m'); $j = $j->modify('+1 day')) {
+            if ($this->entre($catalogue, $j, $j->modify('+1 day')) !== []) {
+                $joursEvenements[] = $j->format('Y-m-d');
+            }
+        }
 
         return $this->page('evenements/index', 'Événements', 'evenements', [
-            'catalogue' => $catalogue,
-            'filtres' => $parametres,
+            'evenements'      => $evenements,
+            'periode'         => $periode,
+            'jour'            => $jour,
+            'mois'            => $mois,
+            'joursEvenements' => $joursEvenements,
+            'idsFavoris'      => $this->idsFavoris(new FavoriEvenementModele(), 'id_evenement'),
         ]);
+    }
+
+    /** Date d'un paramètre d'URL, ou null si elle est absente ou invalide. */
+    private function lireDate(mixed $valeur, string $format): ?DateTimeImmutable
+    {
+        $date = is_string($valeur) && ! str_contains($valeur, "\0")
+            ? DateTimeImmutable::createFromFormat('!' . $format, $valeur)
+            : false;
+
+        return $date !== false && $date->format($format) === $valeur ? $date : null;
+    }
+
+    /** Événements ayant lieu entre $debut (inclus) et $fin (exclue, sans limite si null) ; ceux sans date sont ignorés si $fin est donnée. */
+    private function entre(array $evenements, DateTimeImmutable $debut, ?DateTimeImmutable $fin = null): array
+    {
+        return array_values(array_filter($evenements, static function (array $e) use ($debut, $fin): bool {
+            if ($e['date_debut'] === null) {
+                return $fin === null;
+            }
+
+            return new DateTimeImmutable($e['date_fin'] ?? $e['date_debut']) >= $debut
+                && ($fin === null || new DateTimeImmutable($e['date_debut']) < $fin);
+        }));
     }
 
     /** Récupère les événements validés selon le mot-clé, le type et le prix. */
@@ -47,46 +112,25 @@ class Evenements extends BaseController
         );
     }
 
-    public function ajoutCommentaire($idEvenement)
+    public function ajoutCommentaire(int $id)
     {
-        $avisModele = new AvisEvenementModele();
+        return $this->publierAvis(new AvisEvenementModele(), 'id_evenement', $id);
+    }
 
-        // Récupération de l'utilisateur connecté
-        $idUtilisateur = session()->get('id_utilisateur');
-
-        if (!$idUtilisateur) {
-            return redirect()->to('/connexion')
-                ->with('error', 'Vous devez être connecté pour commenter.');
-        }
-
-        // Récupération des données POST
-        $note = $this->request->getPost('note');
-        $commentaire = $this->request->getPost('commentaire');
-
-        // Vérification de la note
-        if (!is_numeric($note) || $note < 1 || $note > 5 || (int)$note != $note) {
-            return redirect()->back()->with('error', 'Note invalide.');
-        }
-
-        // Vérification du commentaire
-        if (empty(trim($commentaire))) {
-            return redirect()->back()->with('error', 'Le commentaire est obligatoire.');
-        }
-
-        // Insertion de l'avis
-        $avisModele->insert([
-            'id_utilisateur' => $idUtilisateur,
-            'id_evenement'   => $idEvenement,
-            'note'           => $note,
-            'commentaire'    => trim($commentaire),
-            'date_avis'      => date('Y-m-d H:i:s')
-        ]);
-
-        return redirect()->back()->with('success', 'Votre avis a été ajouté.');
+    public function supprimerCommentaire(int $id, int $idAvis)
+    {
+        return $this->supprimerAvis(new AvisEvenementModele(), 'id_evenement', $id, $idAvis);
     }
 
     public function show(int $id): string
     {
-        return $this->page('evenements/show', 'Événement', 'evenements', ['id' => $id]);
+        $evenement = (new EvenementModele())->fiche($id);
+
+        if ($evenement === null) {
+            throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound('Événement introuvable.');
+        }
+
+        return $this->page('evenements/show', $evenement['nom'], 'evenements', ['evenement' => $evenement]
+            + $this->donneesAvis(new AvisEvenementModele(), new FavoriEvenementModele(), 'id_evenement', $id));
     }
 }

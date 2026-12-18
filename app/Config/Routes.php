@@ -28,9 +28,11 @@ $routes->post('activites/(:num)/avis/(:num)/supprimer', 'Activites::supprimerCom
 $routes->get('evenements', 'Evenements::index');
 $routes->get('evenements/(:num)', 'Evenements::show/$1');
 $routes->post('evenements/(:num)/commPost', 'Evenements::ajoutCommentaire/$1');
+$routes->post('evenements/(:num)/avis/(:num)/supprimer', 'Evenements::supprimerCommentaire/$1/$2', ['filter' => 'connecte']);
 $routes->get('bons-plans', 'BonsPlans::index');
 $routes->get('bons-plans/(:num)', 'BonsPlans::show/$1');
-$routes->post('bons-plans/(:num)/commPost', 'BonPlan::ajoutCommentaire/$1');
+$routes->post('bons-plans/(:num)/commPost', 'BonsPlans::ajoutCommentaire/$1');
+$routes->post('bons-plans/(:num)/avis/(:num)/supprimer', 'BonsPlans::supprimerCommentaire/$1/$2', ['filter' => 'connecte']);
 
 $routes->get('connexion', 'Authentification::afficherConnexion');
 $routes->get('inscription', 'Authentification::afficherInscription');

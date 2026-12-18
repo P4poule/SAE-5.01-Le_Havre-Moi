@@ -6,13 +6,15 @@ use App\Models\ActiviteModele;
 use App\Models\FavoriActiviteModele;
 use App\Services\CatalogueService;
 use App\Models\AvisActiviteModele;
-use CodeIgniter\Security\Exceptions\SecurityException;
+use App\Traits\GestionAvis;
 
 /**
  * Catalogue des activités : liste filtrable (/activites?categorie=nature&prix=gratuit) et fiche détaillée.
  */
 class Activites extends BaseController
 {
+    use GestionAvis;
+
     public function index(): string
     {
         $parametres = (array) $this->request->getGet();
@@ -54,89 +56,25 @@ class Activites extends BaseController
         );
     }
 
-    public function ajoutCommentaire($idActivite)
+    public function ajoutCommentaire(int $id)
     {
-        $avisModele = new AvisActiviteModele();
-
-        // Récupération de l'utilisateur connecté
-        $idUtilisateur = session()->get('user_id');
-
-        // Vérifier que l'utilisateur est connecté
-        if (!$idUtilisateur) {
-            return redirect()->to('/connexion')
-                ->with('error', 'Vous devez être connecté pour commenter.');
-        }
-
-        // Récupération des données POST
-        $note = $this->request->getPost('note');
-        $commentaire = trim((string) $this->request->getPost('commentaire')); // facultatif
-
-        // Vérification de la note
-        if (!is_numeric($note) || $note < 1 || $note > 5 || (int)$note != $note) {
-            return redirect()->back()->with('error', 'Note invalide.');
-        }
-
-        // Un seul avis par compte et par activité
-        $dejaPublie = $avisModele->where('id_utilisateur', $idUtilisateur)
-            ->where('id_activite', $idActivite)
-            ->countAllResults() > 0;
-        if ($dejaPublie) {
-            return redirect()->back()->with('error', 'Tu as déjà publié un avis sur cette activité.');
-        }
-
-        // Insertion de l'avis
-        $avisModele->insert([
-            'id_utilisateur' => $idUtilisateur,
-            'id_activite'    => $idActivite,
-            'note'           => $note,
-            'commentaire'    => $commentaire !== '' ? $commentaire : null,
-            'date_avis'      => date('Y-m-d H:i:s')
-        ]);
-
-        return redirect()->back()->with('success', 'Votre avis a été ajouté.');
+        return $this->publierAvis(new AvisActiviteModele(), 'id_activite', $id);
     }
 
-    /** Supprime un avis, uniquement s'il appartient à l'utilisateur connecté. */
-    public function supprimerCommentaire($idActivite, $idAvis)
+    public function supprimerCommentaire(int $id, int $idAvis)
     {
-        // Le filtre CSRF global n'est pas activé : vérification ici, comme pour les favoris
-        try {
-            service('security')->verify($this->request);
-        } catch (SecurityException) {
-            return redirect()->back()->with('error', 'Session expirée, réessaie.');
-        }
-
-        $avisModele = new AvisActiviteModele();
-        $avis = $avisModele->where('id_avis_activite', (int) $idAvis)
-            ->where('id_activite', (int) $idActivite)
-            ->where('id_utilisateur', (int) session('user_id')) // jamais pris dans la requête
-            ->first();
-        if ($avis === null) {
-            return redirect()->back()->with('error', 'Avis introuvable.');
-        }
-
-        $avisModele->delete($avis['id_avis_activite']);
-
-        return redirect()->back()->with('success', 'Ton avis a été supprimé.');
+        return $this->supprimerAvis(new AvisActiviteModele(), 'id_activite', $id, $idAvis);
     }
 
     public function show(int $id): string
     {
-        $avisModele = new AvisActiviteModele();
         $activite = (new ActiviteModele())->fiche($id);
-        $avis = $avisModele->select('avis_activite.*, utilisateur.nom')
-            ->join('utilisateur', 'utilisateur.id_utilisateur = avis_activite.id_utilisateur')
-            ->where('id_activite', $id)->findAll();
-        $moyenne = $avisModele->getNoteMoyenne($id);
-        $nombreAvis = $avisModele->getNombreAvis($id);
 
         if ($activite === null) {
             throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound('Activité introuvable.');
         }
 
-        return $this->page('activites/show', $activite['nom'], 'activites', ['activite' => $activite, 
-                                                                            'avis' => $avis, 
-                                                                            'moyenne' => $moyenne, 
-                                                                            'nombreAvis' => $nombreAvis]);
+        return $this->page('activites/show', $activite['nom'], 'activites', ['activite' => $activite]
+            + $this->donneesAvis(new AvisActiviteModele(), new FavoriActiviteModele(), 'id_activite', $id));
     }
 }

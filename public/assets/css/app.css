@@ -633,12 +633,21 @@ h1, h2, h3, .h1, .h2, .h3 { line-height: 1.2; margin-bottom: 0; }
     box-shadow: var(--lh-shadow-card);
     height: 100%;
 }
-.lh-card-visual { position: relative; height: 150px; overflow: hidden; }
+.lh-card-visual { position: relative; height: 150px; overflow: hidden; background: var(--lh-blue-soft); }
 .lh-card-visual > img.lh-card-img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .lh-card-visual .lh-badge { position: absolute; top: 12px; left: 12px; }
 .lh-card-visual .lh-card-fav { position: absolute; top: 12px; right: 12px; }
 .lh-card-body { display: flex; flex-direction: column; gap: 8px; padding: 16px; flex: 1; }
 .lh-card-title { font-size: 16px; font-weight: 700; line-height: 1.3; color: var(--lh-ink); margin: 0; }
+.lh-card-resume {
+    display: -webkit-box;
+    overflow: hidden;
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--lh-muted);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
 .lh-card-meta { display: flex; align-items: center; gap: 6px; font-size: 13.5px; color: var(--lh-muted); }
 .lh-card-meta img { width: 14px; height: 14px; }
 .lh-card-price { display: flex; align-items: center; gap: 8px; min-height: 26px; }

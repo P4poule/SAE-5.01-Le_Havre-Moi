@@ -1,4 +1,4 @@
-/* Fiche d'une activité (pages/activites/show) */
+/* Fiche d'une activité, d'un événement ou d'un bon plan (partials/fiche) */
 
 .lh-fiche { padding-block: 24px 80px; }
 
@@ -65,7 +65,15 @@
 }
 .lh-fiche-info dd { margin: 0; color: var(--lh-muted); overflow-wrap: anywhere; }
 
-.lh-fiche-favori img { filter: brightness(0) invert(1); } /* cœur blanc sur le bouton bleu */
+.lh-fiche-boutons { display: flex; flex-direction: column; gap: 12px; }
+.lh-fiche-favori.btn-primary img,
+.lh-fiche-favori:hover img,
+.lh-fiche-favori:active img { filter: brightness(0) invert(1); } /* cœur blanc sur fond bleu */
+
+/* Prix d'un bon plan */
+.lh-fiche-prix { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px; margin: 0 0 8px; }
+.lh-fiche-prix del { font-size: 18px; color: var(--lh-muted); }
+.lh-fiche-prix strong { font-size: 26px; color: var(--lh-blue); }
 
 /* Avis */
 #avis { scroll-margin-top: 24px; }
