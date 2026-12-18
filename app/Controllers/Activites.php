@@ -4,6 +4,7 @@ namespace App\Controllers;
 
 use App\Models\ActiviteModele;
 use App\Models\FavoriActiviteModele;
+use App\Models\LieuModele;
 use App\Services\CatalogueService;
 use App\Services\GeocodageService;
 use App\Models\AvisActiviteModele;
@@ -22,15 +23,27 @@ class Activites extends BaseController
     /** Géocode l'adresse d'une activité et renvoie les coordonnées en JSON. */
     public function coordonnees(int $id): ResponseInterface
     {
-        $adresse = (new ActiviteModele())->adresse($id);
-        if ($adresse === null) {
+        $lieu = (new ActiviteModele())->lieuPourCoordonnees($id);
+        if ($lieu === null || trim($lieu['adresse']) === '') {
             return $this->response
                 ->setStatusCode(404)
                 ->setJSON(['message' => 'Adresse introuvable pour cette activité.']);
         }
 
+        $latitude = $lieu['latitude'];
+        $longitude = $lieu['longitude'];
+        if (is_numeric($latitude) && is_numeric($longitude)
+            && (float) $latitude >= -90 && (float) $latitude <= 90
+            && (float) $longitude >= -180 && (float) $longitude <= 180
+        ) {
+            return $this->response->setJSON([
+                'latitude' => (float) $latitude,
+                'longitude' => (float) $longitude,
+            ]);
+        }
+
         try {
-            $coordonnees = (new GeocodageService(service('curlrequest')))->coordonnees($adresse);
+            $coordonnees = (new GeocodageService(service('curlrequest')))->coordonnees($lieu['adresse']);
         } catch (RuntimeException $exception) {
             log_message('error', 'Erreur de géocodage activité : ' . $exception->getMessage());
 
@@ -49,6 +62,14 @@ class Activites extends BaseController
             return $this->response
                 ->setStatusCode(404)
                 ->setJSON(['message' => 'Coordonnées introuvables pour cette adresse.']);
+        }
+
+        if (! (new LieuModele())->update((int) $lieu['id_lieu'], $coordonnees)) {
+            log_message('error', 'Impossible d’enregistrer les coordonnées du lieu ' . $lieu['id_lieu'] . '.');
+
+            return $this->response
+                ->setStatusCode(500)
+                ->setJSON(['message' => 'Impossible d’enregistrer les coordonnées de cette adresse.']);
         }
 
         return $this->response->setJSON($coordonnees);

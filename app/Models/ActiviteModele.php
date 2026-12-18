@@ -52,6 +52,16 @@ class ActiviteModele extends ModeleBase
         return is_string($adresse) && trim($adresse) !== '' ? trim($adresse) : null;
     }
 
+    /** Lieu et coordonnées d'une activité validée, pour le géocodage à la demande. */
+    public function lieuPourCoordonnees(int $id): ?array
+    {
+        return $this->select('lieu.id_lieu, lieu.adresse, lieu.latitude, lieu.longitude')
+            ->join('lieu', 'lieu.id_lieu = activite.id_lieu')
+            ->where('activite.id_activite', $id)
+            ->where('activite.statut', 'valide')
+            ->first();
+    }
+
     /**
      * Activités validées avec leur lieu, leurs catégories, leur note moyenne et les champs d'affichage
      * (image, tarif). $ids limite la liste à ces activités ; une liste vide ne renvoie rien.
@@ -66,7 +76,7 @@ class ActiviteModele extends ModeleBase
 
         $requete = $this->select('activite.id_activite, activite.nom, activite.prix, activite.text_horaire,
                 activite.description, activite.lien_image,
-                lieu.adresse, lieu.latitude, lieu.longitude, lieu.acces_transport, lieu.acces_pmr,
+                lieu.id_lieu, lieu.adresse, lieu.latitude, lieu.longitude, lieu.acces_transport, lieu.acces_pmr,
                 activite_categorie.intitule_categorie')
             ->join('lieu', 'lieu.id_lieu = activite.id_lieu', 'left')
             ->join('activite_categorie', 'activite_categorie.id_activite = activite.id_activite', 'left')
