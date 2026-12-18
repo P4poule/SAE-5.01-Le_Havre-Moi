@@ -60,10 +60,20 @@
     // Plusieurs activités peuvent partager exactement le même lieu.
     const lieux = new Map();
 
-    function ajouterLieu(ligne, latitude, longitude) {
+    function coordonneesValides(latitude, longitude) {
+        if (![latitude, longitude].every(value => typeof value === 'number' || typeof value === 'string')
+            || latitude === '' || longitude === ''
+        ) return false;
         const lat = Number(latitude);
         const lon = Number(longitude);
-        if (!Number.isFinite(lat) || Math.abs(lat) > 90 || !Number.isFinite(lon) || Math.abs(lon) > 180) return;
+        return Number.isFinite(lat) && Math.abs(lat) <= 90
+            && Number.isFinite(lon) && Math.abs(lon) <= 180;
+    }
+
+    function ajouterLieu(ligne, latitude, longitude) {
+        if (!coordonneesValides(latitude, longitude)) return;
+        const lat = Number(latitude);
+        const lon = Number(longitude);
 
         const cle = [lat, lon].join(',');
         if (!lieux.has(cle)) {
@@ -73,20 +83,37 @@
         lieux.get(cle).lignes.push(ligne);
     }
 
-    async function chargerCoordonnees(ligne) {
-        try {
-            const reponse = await fetch(ligne.dataset.coordonneesUrl, {
-                headers: { Accept: 'application/json' },
-            });
-            if (!reponse.ok) throw new Error('Réponse API invalide');
+    const requetesCoordonnees = new Map();
 
-            const { latitude, longitude } = await reponse.json();
-            if (latitude !== undefined && longitude !== undefined) {
-                ligne.dataset.latitude = latitude;
-                ligne.dataset.longitude = longitude;
-            }
+    async function chargerCoordonnees(ligne) {
+        if (coordonneesValides(ligne.dataset.latitude, ligne.dataset.longitude)) {
+            ajouterLieu(ligne, ligne.dataset.latitude, ligne.dataset.longitude);
+            return;
+        }
+
+        let requete = requetesCoordonnees.get(ligne.dataset.lieuId);
+        if (!requete) {
+            requete = (async () => {
+                const reponse = await fetch(ligne.dataset.coordonneesUrl, {
+                    headers: { Accept: 'application/json' },
+                });
+                if (!reponse.ok) throw new Error('Réponse API invalide');
+
+                const coordonnees = await reponse.json();
+                if (!coordonneesValides(coordonnees.latitude, coordonnees.longitude)) {
+                    throw new Error('Coordonnées API invalides');
+                }
+                return coordonnees;
+            })();
+            requetesCoordonnees.set(ligne.dataset.lieuId, requete);
+        }
+
+        try {
+            const { latitude, longitude } = await requete;
+            ligne.dataset.latitude = latitude;
+            ligne.dataset.longitude = longitude;
         } catch {
-            // Les coordonnées déjà présentes dans la base restent utilisées comme secours.
+            // Une adresse non géocodable n'empêche pas l'affichage des autres lieux.
         }
 
         ajouterLieu(ligne, ligne.dataset.latitude, ligne.dataset.longitude);
