@@ -11,14 +11,16 @@ use Config\App;
  */
 final class GeocodageServiceTest extends CIUnitTestCase
 {
-    public function testRenvoieLesCoordonneesDuPremierResultat(): void
+    public function testRenvoieLesCoordonneesDuPremierResultatPhoton(): void
     {
         $client = $this->client();
         $client->setOutput(json_encode([
-            ['lat' => '49.4938', 'lon' => '0.1077'],
+            'features' => [
+                ['geometry' => ['coordinates' => ['0.1077', '49.4938']]],
+            ],
         ], JSON_THROW_ON_ERROR));
 
-        $resultat = (new GeocodageService($client))->rechercher('2 rue de Paris, Le Havre');
+        $resultat = (new GeocodageService($client))->coordonnees('2 rue de Paris, Le Havre');
 
         $this->assertSame([
             'latitude'  => 49.4938,
@@ -29,15 +31,15 @@ final class GeocodageServiceTest extends CIUnitTestCase
     public function testRenvoieNullQuandLAdresseEstIntrouvable(): void
     {
         $client = $this->client();
-        $client->setOutput('[]');
+        $client->setOutput('{"features":[]}');
 
-        $resultat = (new GeocodageService($client))->rechercher('Adresse inexistante');
+        $resultat = (new GeocodageService($client))->coordonnees('Adresse inexistante');
 
         $this->assertNull($resultat);
     }
 
     private function client(): MockCURLRequest
     {
-        return new MockCURLRequest(config(App::class), new URI('https://nominatim.openstreetmap.org'));
+        return new MockCURLRequest(config(App::class), new URI('https://photon.komoot.io'));
     }
 }
