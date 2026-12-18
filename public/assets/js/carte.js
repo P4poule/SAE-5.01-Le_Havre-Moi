@@ -59,13 +59,11 @@
 
     // Plusieurs activités peuvent partager exactement le même lieu.
     const lieux = new Map();
-    for (const { ligne } of activites) {
-        const { latitude, longitude } = ligne.dataset;
-        if (!latitude.trim() || !longitude.trim()) continue;
 
+    function ajouterLieu(ligne, latitude, longitude) {
         const lat = Number(latitude);
         const lon = Number(longitude);
-        if (!Number.isFinite(lat) || Math.abs(lat) > 90 || !Number.isFinite(lon) || Math.abs(lon) > 180) continue;
+        if (!Number.isFinite(lat) || Math.abs(lat) > 90 || !Number.isFinite(lon) || Math.abs(lon) > 180) return;
 
         const cle = [lat, lon].join(',');
         if (!lieux.has(cle)) {
@@ -73,6 +71,25 @@
             lieux.set(cle, { marqueur, lignes: [] });
         }
         lieux.get(cle).lignes.push(ligne);
+    }
+
+    async function chargerCoordonnees(ligne) {
+        try {
+            const reponse = await fetch(ligne.dataset.coordonneesUrl, {
+                headers: { Accept: 'application/json' },
+            });
+            if (!reponse.ok) throw new Error('Réponse API invalide');
+
+            const { latitude, longitude } = await reponse.json();
+            if (latitude !== undefined && longitude !== undefined) {
+                ligne.dataset.latitude = latitude;
+                ligne.dataset.longitude = longitude;
+            }
+        } catch {
+            // Les coordonnées déjà présentes dans la base restent utilisées comme secours.
+        }
+
+        ajouterLieu(ligne, ligne.dataset.latitude, ligne.dataset.longitude);
     }
 
     function iconePoint(decalage) {
@@ -193,6 +210,7 @@
         minimum.dispatchEvent(new Event('input', { bubbles: true }));
     });
     actualiserResultats();
+    Promise.all(activites.map(({ ligne }) => chargerCoordonnees(ligne))).then(actualiserResultats);
 
     const agrandir = document.querySelector('[data-carte="agrandir"]');
     const reduire = document.querySelector('[data-carte="reduire"]');

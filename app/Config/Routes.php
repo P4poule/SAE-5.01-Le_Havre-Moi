@@ -22,10 +22,12 @@ $routes->get('confidentialite', 'Home::confidentialite');
 $routes->get('composants', 'Home::composants'); // page de test de la charte graphique (TEMPORAIRE)
 
 $routes->get('activites', 'Activites::index');
+$routes->get('api/activites/(:num)/coordonnees', 'Activites::coordonnees/$1');
 $routes->get('activites/(:num)', 'Activites::show/$1');
 $routes->post('activites/(:num)/commPost', 'Activites::ajoutCommentaire/$1');
 $routes->post('activites/(:num)/avis/(:num)/supprimer', 'Activites::supprimerCommentaire/$1/$2', ['filter' => 'connecte']);
 $routes->get('evenements', 'Evenements::index');
+$routes->get('api/evenements/(:num)/coordonnees', 'Evenements::coordonnees/$1');
 $routes->get('evenements/(:num)', 'Evenements::show/$1');
 $routes->post('evenements/(:num)/commPost', 'Evenements::ajoutCommentaire/$1');
 $routes->post('evenements/(:num)/avis/(:num)/supprimer', 'Evenements::supprimerCommentaire/$1/$2', ['filter' => 'connecte']);
